@@ -146,3 +146,6 @@ for (const v of VORLAGEN) {
 }
 
 gemerkterOrdner().then((h) => { ordner = h; ordnerBereit(); });
+
+// Als App installierbar und offline startbar – nur online (die Offline-Datei hat kein Manifest, file:// kann keinen Service Worker)
+if (document.querySelector('link[rel="manifest"]') && location.protocol !== 'file:') navigator.serviceWorker?.register('sw.js').catch(() => {});

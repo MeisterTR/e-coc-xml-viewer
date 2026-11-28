@@ -1,4 +1,4 @@
-/*! e-CoC XML Viewer 1.3.0 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
+/*! e-CoC XML Viewer 1.4.0 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
 
 MIT License
 
@@ -570,7 +570,7 @@ return { skizzeDaten, geometrie, skizzeSvg };
 M['version.js'] = (() => {
 // Versionsstand – nur hier ändern. Steht in der Fußzeile und im Kopf von site/viewer.js.
 // Bei jeder Änderung: VERSION hochzählen (1.0.1 Fehler behoben, 1.1.0 neue Funktion), STAND setzen, CHANGELOG.md ergänzen, neu bauen.
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const STAND = '28.11.2026';
 
 return { VERSION, STAND };
@@ -1324,6 +1324,9 @@ for (const v of VORLAGEN) {
 }
 
 gemerkterOrdner().then((h) => { ordner = h; ordnerBereit(); });
+
+// Als App installierbar und offline startbar – nur online (die Offline-Datei hat kein Manifest, file:// kann keinen Service Worker)
+if (document.querySelector('link[rel="manifest"]') && location.protocol !== 'file:') navigator.serviceWorker?.register('sw.js').catch(() => {});
 
 return {  };
 })();

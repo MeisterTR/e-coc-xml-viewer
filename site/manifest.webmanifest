@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "e-CoC XML Viewer",
+  "short_name": "e-CoC Viewer",
+  "description": "IVI-Datensätze des KBA ansehen – CoC sortiert, Fahrzeugskizze, Skizzen-Vorlagen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1529",
+  "theme_color": "#0c1529",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Skizzen-Vorlagen", "url": "./#vorlagen", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

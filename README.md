@@ -46,9 +46,10 @@ Das Lkw-Symbol oben rechts (oder direkt https://coc.i-rensen.de/#vorlagen) öffn
 Alle Maße werden **ab Fahrzeugfront** eingetragen (bei Anhängern mit Deichsel ab Zugöse): Achsen, Aufbaubeginn, Tank Mitte, Königszapfen, Länge und Maß A – dazu Höhe, Breite und Tankinhalt.
 **Antippen kopiert die Vorlage als Bild** (transparenter Hintergrund, lesbar in hellem und dunklem OneNote) – in OneNote mit Strg+V einfügen und die Maße eintragen. Kann der Browser keine Bilder kopieren, wird die Vorlage als PNG gespeichert.
 
-## Online oder als Datei
+## Online, als App oder als Datei
 
 - **Online:** https://coc.i-rensen.de
+- **Als App:** In Chrome oder Edge auf das Installieren-Symbol rechts in der Adressleiste klicken (Android: Menü → „Zum Startbildschirm hinzufügen“, iPhone: Teilen → „Zum Home-Bildschirm“). Die App läuft im eigenen Fenster, startet auch ohne Netz und aktualisiert sich von selbst. Rechtsklick aufs App-Symbol → „Skizzen-Vorlagen“ öffnet direkt die Vorlagen.
 - **Als Datei:** [`e-coc-xml-viewer.html`](https://coc.i-rensen.de/e-coc-xml-viewer.html) herunterladen (auf der Seite unten „Offline-Datei“, im Repo [`site/e-coc-xml-viewer.html`](site/e-coc-xml-viewer.html)) und per Doppelklick öffnen. Eine einzige Datei mit allem drin, kein Server und kein Internet nötig (außer für die KBA-Abfrage selbst). Sie wird bei jeder Änderung automatisch mitgebaut und ist immer auf dem Stand der Online-Version.
 
 ## Datenschutz
@@ -56,6 +57,7 @@ Alle Maße werden **ab Fahrzeugfront** eingetragen (bei Anhängern mit Deichsel 
 - Der Viewer läuft vollständig im Browser und **sendet nichts**. In der Online-Version ist das per Sicherheitsrichtlinie festgeschrieben (`connect-src 'none'`).
 - FIN und XML bleiben auf deinem Rechner. Die KBA-Abfrage läuft direkt zwischen deinem Browser und dem KBA.
 - Auf den Download-Ordner wird nur lesend und nur nach deiner Freigabe zugegriffen.
+- Für den Start ohne Netz legt ein Service Worker die Seitendateien von coc.i-rensen.de im Browser ab – nur diese, keine Fahrzeugdaten.
 - Die Seite liegt auf GitHub Pages. Beim Abruf verarbeitet GitHub technisch bedingt Verbindungsdaten wie die IP-Adresse ([Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement)).
 
 ## Hinweis
@@ -70,8 +72,8 @@ Keine Abhängigkeiten, nur Node (≥ 20) zum Bauen und Testen.
 
 | Ordner | Inhalt |
 |---|---|
-| `src/` | Quellen: Seite (`index.html`, `style.css`), Abfrage, Download-Ordner und Vorlagen-Knöpfe (`start.js`, `ordner.js`), Skizzen-Vorlagen (`vorlagen.js`), Anzeige (`anzeige.js`), CoC-Zuordnung (`coc.js`), Skizze (`skizze.js`), ZIP (`zip.js`), Version (`version.js`) |
-| `site/` | gebaute Seite (`index.html`, `viewer.js`, `style.css`) und Offline-Datei `e-coc-xml-viewer.html` – wird von `bauen.mjs` erzeugt, nicht von Hand ändern |
+| `src/` | Quellen: Seite (`index.html`, `style.css`), Abfrage, Download-Ordner und Vorlagen-Knöpfe (`start.js`, `ordner.js`), Skizzen-Vorlagen (`vorlagen.js`), Anzeige (`anzeige.js`), CoC-Zuordnung (`coc.js`), Skizze (`skizze.js`), ZIP (`zip.js`), Version (`version.js`), App (`manifest.webmanifest`, `sw.js`, Icons) |
+| `site/` | gebaute Seite (`index.html`, `viewer.js`, `style.css`, App-Dateien) und Offline-Datei `e-coc-xml-viewer.html` – wird von `bauen.mjs` erzeugt, nicht von Hand ändern |
 | `beispiele/` | fiktive Beispiel-XMLs |
 | `test/` | Tests |
 | `docs/` | Bilder für dieses README |

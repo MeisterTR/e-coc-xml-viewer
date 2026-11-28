@@ -9,6 +9,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 const src = new URL('src/', import.meta.url);
 const site = new URL('site/', import.meta.url);
 const MODULE = ['zip.js', 'coc.js', 'skizze.js', 'version.js', 'anzeige.js', 'ordner.js', 'vorlagen.js', 'start.js']; // Abhängigkeiten zuerst
+const KOPIEREN = ['index.html', 'style.css', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable.png']; // unverändert nach site/
 const OFFLINE = 'e-coc-xml-viewer.html';
 
 let js = '';
@@ -30,8 +31,15 @@ const css = await readFile(new URL('style.css', src), 'utf8');
 
 await mkdir(site, { recursive: true });
 await writeFile(new URL('viewer.js', site), viewer);
-await writeFile(new URL('index.html', site), html);
-await copyFile(new URL('style.css', src), new URL('style.css', site));
+for (const datei of KOPIEREN) await copyFile(new URL(datei, src), new URL(datei, site));
+
+// Installierbare App: alles, was Service Worker und Manifest nennen, muss in site/ liegen
+const sw = await readFile(new URL('sw.js', src), 'utf8');
+const manifest = JSON.parse(await readFile(new URL('manifest.webmanifest', src), 'utf8'));
+const vorgemerkt = [...sw.match(/DATEIEN = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => (m[1] === './' ? 'index.html' : m[1]));
+for (const datei of [...vorgemerkt, ...manifest.icons.map((i) => i.src)]) {
+  if (!['viewer.js', ...KOPIEREN].includes(datei)) throw new Error(`App: ${datei} fehlt in site/`);
+}
 
 // ---- Offline-Datei: CSS und JS eingebettet, gleiche Sicherheitsrichtlinie über Prüfsummen der eingebetteten Teile ----
 if (/<\/script|<!--/i.test(viewer) || /<\/style/i.test(css) || lizenz.includes('--')) throw new Error('nicht einbettbar: </script, <!--, </style oder -- im Inhalt');
@@ -46,6 +54,7 @@ const csp = `default-src 'none'; script-src ${sha(skript)}; style-src ${sha(stil
 let offline = html;
 offline = ersetze(offline, '<!doctype html>\n', `<!doctype html>\n<!--\ne-CoC XML Viewer ${version} – Offline-Datei, erzeugt von bauen.mjs\n\n${lizenz}\n-->\n`, 'doctype');
 offline = ersetze(offline, /<meta http-equiv="Content-Security-Policy" content="[^"]*">/, `<meta http-equiv="Content-Security-Policy" content="${csp}">`, 'Sicherheitsrichtlinie');
+offline = ersetze(offline, / *<link rel="manifest"[^>]*>\n *<link rel="apple-touch-icon"[^>]*>\n/, '', 'App-Manifest'); // Datei ist keine installierbare App
 offline = ersetze(offline, '<link rel="stylesheet" href="style.css">', `<style>${stil}</style>`, 'style.css');
 offline = ersetze(offline, / *<script src="viewer\.js" defer><\/script>\n/, '', 'viewer.js');
 offline = ersetze(offline, '</body>', `<script>${skript}</script>\n</body>`, '</body>'); // am Ende, eingebettete Skripte kennen kein defer
@@ -53,4 +62,4 @@ offline = ersetze(offline, / · <a id="als-datei"[^>]*>[^<]*<\/a>/, '', 'Downloa
 if (/(src|href)="(?!data:|https:)/.test(offline)) throw new Error('Offline-Datei verweist noch auf eine andere Datei');
 await writeFile(new URL(OFFLINE, site), offline);
 
-console.log(`gebaut (Version ${version}): site/index.html, site/viewer.js, site/style.css, site/${OFFLINE}`);
+console.log(`gebaut (Version ${version}): site/viewer.js, ${KOPIEREN.map((d) => `site/${d}`).join(', ')}, site/${OFFLINE}`);

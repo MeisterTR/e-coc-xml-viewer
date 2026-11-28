@@ -2,6 +2,12 @@
 
 Versionsstand steht in `src/version.js` (Fußzeile). Neueste oben.
 
+## 1.4.0 – 28.11.2026
+
+- Neu: **als App installierbar** (Chrome/Edge: Installieren-Symbol in der Adressleiste, Android: „Zum Startbildschirm hinzufügen“). Läuft im eigenen Fenster, mit Verknüpfung „Skizzen-Vorlagen“ (Rechtsklick aufs App-Symbol).
+- Die installierte App startet auch ohne Netz (Service Worker, erst Netz, dann Zwischenspeicher – Updates kommen also sofort an). Ohne Netz gehen gespeicherte Dateien öffnen und die Skizzen-Vorlagen, die KBA-Abfrage braucht weiter Internet.
+- `bauen.mjs` prüft, dass alles, was Manifest und Service Worker nennen, in `site/` liegt.
+
 ## 1.3.0 – 28.11.2026
 
 - Neu: **Skizzen-Vorlagen** für die Fahrzeugaufnahme im Popup (Lkw-Symbol oben rechts oder `#vorlagen`): leere Seitenansichten mit Feldern zum Eintragen – Pkw, Transporter N1, Lkw 2/3/4-Achser, Sattelzugmaschine 2/3-Achser, Anhänger 750 kg, Anhänger 3500 kg 2-Achser, Deichselanhänger 2/3-Achser, Zentralachsanhänger 2-Achser, Sattelanhänger 2/3-Achser.
