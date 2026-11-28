@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e-CoC XML Viewer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1529'/%3E%3Cpath d='M7 8h10M7 12h10M7 16h6' stroke='%234fc3f7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <main class="seite">
+    <header class="kopf">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      </div>
+      <div>
+        <h1>e-CoC XML Viewer</h1>
+        <p class="leise">IVI-Datensätze des KBA per FIN abrufen, ansehen und herunterladen</p>
+      </div>
+    </header>
+
+    <section class="glas abfrage" aria-labelledby="abfrage-titel">
+      <h2 id="abfrage-titel" class="ueberschrift">Abfrage</h2>
+      <!-- Abfrage läuft im KBA-Fenster, die App holt sich den Download aus dem freigegebenen Ordner -->
+      <div class="knopf-zeile">
+        <button id="ordner" class="knopf" type="button">Download-Ordner verbinden</button>
+        <button id="kba-oeffnen" class="knopf haupt" type="button">KBA-Abfrage öffnen ↗</button>
+      </div>
+      <p id="ordner-hinweis" class="hinweis leise">Im KBA-Fenster FIN eingeben und „IviDatensätze.zip“ herunterladen. Ist der Download-Ordner einmal verbunden, öffnet sich die Datei hier von selbst.</p>
+
+      <div class="trenner"><span>oder</span></div>
+      <label class="ablage" id="ablage">
+        <input id="datei" type="file" accept=".xml,.zip,application/xml,text/xml,application/zip" hidden>
+        <span><strong>XML- oder ZIP-Datei öffnen</strong><br><span class="leise">oder irgendwo ins Fenster ziehen</span></span>
+      </label>
+
+      <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section id="ergebnis" hidden>
+      <div class="glas zusammenfassung">
+        <div>
+          <p class="ueberschrift">Fahrzeug</p>
+          <h2 id="fahrzeug-titel">–</h2>
+          <p id="fahrzeug-fin" class="mono leise"></p>
+        </div>
+        <div id="fakten" class="fakten"></div>
+        <div class="aktionen">
+          <button id="xml-laden" class="knopf" type="button">XML herunterladen</button>
+          <button id="zip-laden" class="knopf" type="button" hidden>ZIP herunterladen</button>
+        </div>
+      </div>
+
+      <div id="skizze" class="glas skizze" hidden>
+        <div class="skizze-bild">
+          <p class="ueberschrift">Skizze <span id="skizze-hinweis" class="skizze-hinweis"></span></p>
+          <div id="skizze-svg" class="skizze-svg"></div>
+        </div>
+        <div id="skizze-werte" class="skizze-werte"></div>
+      </div>
+
+      <div class="werkzeugleiste">
+        <div id="dateien" class="reiter" role="tablist" aria-label="Dateien"></div>
+        <div class="reiter" role="tablist" aria-label="Ansicht">
+          <button class="reiter-knopf aktiv" data-ansicht="coc" type="button" role="tab" aria-selected="true">CoC</button>
+          <button class="reiter-knopf" data-ansicht="baum" type="button" role="tab" aria-selected="false">Struktur</button>
+          <button class="reiter-knopf" data-ansicht="roh" type="button" role="tab" aria-selected="false">XML</button>
+        </div>
+        <input id="filter" class="filter" type="search" placeholder="Nummer oder Feld filtern …" aria-label="Felder filtern">
+      </div>
+
+      <div id="coc" class="baum coc"></div>
+      <div id="baum" class="baum" hidden></div>
+      <p id="keine-treffer" class="glas leer" hidden>Kein Feld passt zum Filter.</p>
+      <pre id="roh" class="glas roh" hidden></pre>
+    </section>
+
+    <footer class="fuss leise">
+      <p>© 2026 Tobias Rensen · MIT-Lizenz · <a href="https://github.com/MeisterTR/e-coc-xml-viewer" target="_blank" rel="noopener">Quellcode auf GitHub</a> · <span id="version"></span></p>
+    </footer>
+  </main>
+</body>
+</html>

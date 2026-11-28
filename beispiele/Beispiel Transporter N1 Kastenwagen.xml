@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fiktives Beispiel zum Ausprobieren – kein echtes Fahrzeug, keine echte FIN, keine Signatur. Aufbau angelehnt an IVI 1.9. -->
+<InitialVehicleInformation>
+  <Header>
+    <IVIReferenceId>00000000-0000-0000-0000-000000000002</IVIReferenceId>
+    <VersionNumberXsd>1.9</VersionNumberXsd>
+  </Header>
+  <Body>
+    <CocDataGroup>
+      <VehicleIdentificationNumber>BEISPIEL987654321</VehicleIdentificationNumber>
+      <Make>Beispielwerk</Make>
+      <CommercialName>Muster-Transporter 3.5</CommercialName>
+      <Type>MT3</Type>
+      <Variant>MT3-K</Variant>
+      <Version>MT3-K-120</Version>
+      <VehicleCategoryCode>N1</VehicleCategoryCode>
+      <StageOfCompletionCode>C</StageOfCompletionCode>
+      <TypeApprovalTypeCode>EC</TypeApprovalTypeCode>
+      <TypeApprovalNumber>e1*2007/46*0000*00</TypeApprovalNumber>
+      <DateOfManufactureVeh>2026-05-12</DateOfManufactureVeh>
+      <NumberOfAxles>2</NumberOfAxles>
+      <NumberOfWheels>4</NumberOfWheels>
+      <NumberOfPoweredAxles>1</NumberOfPoweredAxles>
+      <AutomatedVehCode>NON</AutomatedVehCode>
+      <Wheelbase>3700</Wheelbase>
+      <Length>5950</Length>
+      <Width>2020</Width>
+      <Height>2650</Height>
+      <RearOverhang>1200</RearOverhang>
+      <MassOfTheVehicleInRunningOrder>2300</MassOfTheVehicleInRunningOrder>
+      <ActualMassOfTheVehicle>2380</ActualMassOfTheVehicle>
+      <TechnPermMaxLadenMass>3500</TechnPermMaxLadenMass>
+      <TechnPermMaxMassCombination>6300</TechnPermMaxMassCombination>
+      <TechPermMaxTowMassDrawbarTrail>2800</TechPermMaxTowMassDrawbarTrail>
+      <TechPermMaxTowMassCentAxTrail>2800</TechPermMaxTowMassCentAxTrail>
+      <TechPermMaxTowMassUnbrTrailer>750</TechPermMaxTowMassUnbrTrailer>
+      <TechPermMaxStatVertMassCouplPt>120</TechPermMaxStatVertMassCouplPt>
+      <NumberOfDoors>4</NumberOfDoors>
+      <ConfigurationOfDoors>1L, 2R, 1RE</ConfigurationOfDoors>
+      <NrOfSeatingPositions>3</NrOfSeatingPositions>
+      <AxleTable>
+        <AxleGroup>
+          <AxleNumber>1</AxleNumber>
+          <SteeredAxleInd>Y</SteeredAxleInd>
+          <PoweredAxleInd>N</PoweredAxleInd>
+          <AxleTrack>1720</AxleTrack>
+          <AxleSpacing>3700</AxleSpacing>
+          <TechnicallyPermMassAxle>1850</TechnicallyPermMassAxle>
+          <TyreAxleGroup>
+            <TyreSize>235/65 R16 C</TyreSize>
+            <LoadCapacityIndexSingleWheel>115</LoadCapacityIndexSingleWheel>
+            <SpeedCategorySymbol>R</SpeedCategorySymbol>
+            <RimSizeIncludingOffSet>6.5Jx16 ET60</RimSizeIncludingOffSet>
+          </TyreAxleGroup>
+        </AxleGroup>
+        <AxleGroup>
+          <AxleNumber>2</AxleNumber>
+          <SteeredAxleInd>N</SteeredAxleInd>
+          <PoweredAxleInd>Y</PoweredAxleInd>
+          <AxleTrack>1710</AxleTrack>
+          <TechnicallyPermMassAxle>2100</TechnicallyPermMassAxle>
+          <TyreAxleGroup>
+            <TyreSize>235/65 R16 C</TyreSize>
+            <LoadCapacityIndexSingleWheel>115</LoadCapacityIndexSingleWheel>
+            <SpeedCategorySymbol>R</SpeedCategorySymbol>
+            <RimSizeIncludingOffSet>6.5Jx16 ET60</RimSizeIncludingOffSet>
+          </TyreAxleGroup>
+        </AxleGroup>
+      </AxleTable>
+      <EngineTable>
+        <EngineGroup>
+          <ManufacturerOfTheEngine>Beispielwerk</ManufacturerOfTheEngine>
+          <EngineCodeAsMarkedOnTheEngine>BT 20</EngineCodeAsMarkedOnTheEngine>
+          <WorkingPrincipleCode>C4</WorkingPrincipleCode>
+          <ElectricEngineIndicator>N</ElectricEngineIndicator>
+          <NumberOfCylinders>4</NumberOfCylinders>
+          <ArrangementOfCylindersCode>LI</ArrangementOfCylindersCode>
+          <EngineCapacity>1998</EngineCapacity>
+          <FuelTable>
+            <FuelGroup>
+              <FuelCode>20</FuelCode>
+              <MaximumNetPower>120.00</MaximumNetPower>
+              <EngineSpeedMaximumNetPower>3800</EngineSpeedMaximumNetPower>
+            </FuelGroup>
+          </FuelTable>
+          <FuelTypeCode>M</FuelTypeCode>
+        </EngineGroup>
+      </EngineTable>
+      <PureElectricVehIndicator>N</PureElectricVehIndicator>
+      <MaximumSpeed>160</MaximumSpeed>
+      <SoundLevelDriveBy>71</SoundLevelDriveBy>
+      <ExhaustEmissionLevelEuro>AX</ExhaustEmissionLevelEuro>
+      <Remarks>Fiktives Beispiel – kein echtes Fahrzeug.</Remarks>
+    </CocDataGroup>
+  </Body>
+</InitialVehicleInformation>

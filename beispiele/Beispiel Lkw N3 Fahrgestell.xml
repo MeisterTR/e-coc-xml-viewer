@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fiktives Beispiel zum Ausprobieren – kein echtes Fahrzeug, keine echte FIN, keine Signatur. Aufbau angelehnt an IVI 1.10. -->
+<InitialVehicleInformation>
+  <Header>
+    <IVIReferenceId>00000000-0000-0000-0000-000000000001</IVIReferenceId>
+    <VersionNumberXsd>1.10</VersionNumberXsd>
+  </Header>
+  <Body>
+    <CocDataGroup>
+      <VehicleIdentificationNumber>BEISPIEL123456789</VehicleIdentificationNumber>
+      <Make>Beispielwerk</Make>
+      <CommercialName>Muster-Lkw 1846</CommercialName>
+      <Type>MX1</Type>
+      <Variant>MX1-4X2</Variant>
+      <Version>MX1-4X2-340</Version>
+      <VehicleCategoryCode>N3G</VehicleCategoryCode>
+      <StageOfCompletionCode>I</StageOfCompletionCode>
+      <TypeApprovalTypeCode>EC</TypeApprovalTypeCode>
+      <TypeApprovalNumber>e1*2018/858*00000*00</TypeApprovalNumber>
+      <TypeApprovalDateOfIssue>2026-01-15</TypeApprovalDateOfIssue>
+      <DateOfManufactureVeh>2026-06-01</DateOfManufactureVeh>
+      <NumberOfAxles>2</NumberOfAxles>
+      <NumberOfWheels>4</NumberOfWheels>
+      <NumberOfPoweredAxles>1</NumberOfPoweredAxles>
+      <NumberOfAxlesWithTwinWheels>1</NumberOfAxlesWithTwinWheels>
+      <NumberOfSteeredAxles>1</NumberOfSteeredAxles>
+      <AutomatedVehCode>NON</AutomatedVehCode>
+      <Wheelbase>4500</Wheelbase>
+      <MaximumPermissibleLength>9500</MaximumPermissibleLength>
+      <MaximumPermissibleWidth>2550</MaximumPermissibleWidth>
+      <MaximumPermissibleRearOverhang>3200</MaximumPermissibleRearOverhang>
+      <MassIncompleteVehRunningOrder>7200</MassIncompleteVehRunningOrder>
+      <MinMassVehCompleted>8500</MinMassVehCompleted>
+      <TechnPermMaxLadenMass>18000</TechnPermMaxLadenMass>
+      <TechnPermMaxMassCombination>40000</TechnPermMaxMassCombination>
+      <TechPermMaxTowMassDrawbarTrail>22000</TechPermMaxTowMassDrawbarTrail>
+      <TechPermMaxTowMassCentAxTrail>18000</TechPermMaxTowMassCentAxTrail>
+      <TechPermMaxStatVertMassCouplPt>1000</TechPermMaxStatVertMassCouplPt>
+      <AxleTable>
+        <AxleGroup>
+          <AxleNumber>1</AxleNumber>
+          <SteeredAxleInd>Y</SteeredAxleInd>
+          <PoweredAxleInd>N</PoweredAxleInd>
+          <TwinWheelsAxleInd>N</TwinWheelsAxleInd>
+          <AxleSpacing>4500</AxleSpacing>
+          <TechnicallyPermMassAxle>8000</TechnicallyPermMassAxle>
+          <DistribMassIncompleteVehAxle>4900</DistribMassIncompleteVehAxle>
+          <TyreAxleGroup>
+            <TyreSize>315/70 R 22,5</TyreSize>
+            <LoadCapacityIndexSingleWheel>156</LoadCapacityIndexSingleWheel>
+            <SpeedCategorySymbol>L</SpeedCategorySymbol>
+            <RimSizeIncludingOffSet>22.5x9.00</RimSizeIncludingOffSet>
+          </TyreAxleGroup>
+        </AxleGroup>
+        <AxleGroup>
+          <AxleNumber>2</AxleNumber>
+          <SteeredAxleInd>N</SteeredAxleInd>
+          <PoweredAxleInd>Y</PoweredAxleInd>
+          <TwinWheelsAxleInd>Y</TwinWheelsAxleInd>
+          <TechnicallyPermMassAxle>11500</TechnicallyPermMassAxle>
+          <DistribMassIncompleteVehAxle>2300</DistribMassIncompleteVehAxle>
+          <TyreAxleGroup>
+            <TyreSize>315/70 R 22,5</TyreSize>
+            <LoadCapacityIndexTwinWheel>150</LoadCapacityIndexTwinWheel>
+            <SpeedCategorySymbol>M</SpeedCategorySymbol>
+            <RimSizeIncludingOffSet>22.5x9.00</RimSizeIncludingOffSet>
+          </TyreAxleGroup>
+        </AxleGroup>
+      </AxleTable>
+      <EngineTable>
+        <EngineGroup>
+          <ManufacturerOfTheEngine>Beispielwerk</ManufacturerOfTheEngine>
+          <EngineCodeAsMarkedOnTheEngine>BM 12</EngineCodeAsMarkedOnTheEngine>
+          <WorkingPrincipleCode>C4</WorkingPrincipleCode>
+          <ElectricEngineIndicator>N</ElectricEngineIndicator>
+          <NumberOfCylinders>6</NumberOfCylinders>
+          <ArrangementOfCylindersCode>LI</ArrangementOfCylindersCode>
+          <EngineCapacity>12800</EngineCapacity>
+          <FuelTable>
+            <FuelGroup>
+              <FuelCode>20</FuelCode>
+              <MaximumNetPower>340.00</MaximumNetPower>
+              <EngineSpeedMaximumNetPower>1800</EngineSpeedMaximumNetPower>
+            </FuelGroup>
+          </FuelTable>
+          <FuelTypeCode>M</FuelTypeCode>
+        </EngineGroup>
+      </EngineTable>
+      <PureElectricVehIndicator>N</PureElectricVehIndicator>
+      <GearboxTypeCode>G</GearboxTypeCode>
+      <MaximumSpeed>90</MaximumSpeed>
+      <TrailerBrakeConnectionsCode>PNE</TrailerBrakeConnectionsCode>
+      <PressFeedLineBraking>850</PressFeedLineBraking>
+      <SoundLevelStationary>86</SoundLevelStationary>
+      <SoundLevelStatEngineSpeed>1350</SoundLevelStatEngineSpeed>
+      <SoundLevelDriveBy>79</SoundLevelDriveBy>
+      <ExhaustEmissionLevelEuro>E</ExhaustEmissionLevelEuro>
+      <Remarks>Fiktives Beispiel – kein echtes Fahrzeug.</Remarks>
+    </CocDataGroup>
+  </Body>
+</InitialVehicleInformation>

@@ -1,0 +1,40 @@
+# Testet und baut bei jedem Push auf main und stellt site/ auf GitHub Pages.
+# Einmalig in den Repo-Einstellungen: Pages → Source „GitHub Actions“, Custom domain „coc.i-rensen.de“, Enforce HTTPS.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests
+        run: for t in test/*.test.mjs; do node "$t"; done
+      - name: Bauen
+        run: node bauen.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
