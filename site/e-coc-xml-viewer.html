@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-e-CoC XML Viewer 1.4.0 – Offline-Datei, erzeugt von bauen.mjs
+e-CoC XML Viewer 1.4.1 – Offline-Datei, erzeugt von bauen.mjs
 
 MIT License
 
@@ -27,10 +27,10 @@ SOFTWARE.
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p6bYRvdtTX0XobAVNZAzdcPYWAzagRBqJ8CKWd3KDaY='; style-src 'sha256-ucbD2XOmC+31sBg58KYioUETNvakHRGlSJBiU5SypZw='; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eM5snacC20pNt78FccRyGyVewN+Y1GHRk8qTU+Cjn6M='; style-src 'sha256-tTEIYTwldNXRsxB43sF2w4Bvmx1cSj24PKtoOOxy7QQ='; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>e-CoC XML Viewer</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230c1529'/%3E%3Cpath d='M7 8h10M7 12h10M7 16h6' stroke='%234fc3f7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c1529'/%3E%3Cpath d='M20.02 26.25A7.5 7.5 0 1 0 20.02 37.75M27.2 34.7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0M56.32 26.25A7.5 7.5 0 1 0 56.32 37.75' fill='none' stroke='%234fc3f7' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M17.2 14A3.2 3.2 0 1 0 15.6 16.77M10.8 14L17.2 14M21 14L25 14M5.6 50L58.4 50M5.6 46.5L5.6 53.5M58.4 46.5L58.4 53.5' fill='none' stroke='%235fe0a8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
 /* Glas-Design nach „Home 2“ / Theme „Home Nachtblau“: Farbe heißt immer Zustand, nie Dekoration. */
 :root {
@@ -80,7 +80,8 @@ button, input { font: inherit; color: inherit; }
   background: rgba(var(--rgb-cyan), 0.14); border: 1px solid rgba(var(--rgb-cyan), 0.35);
   box-shadow: 0 0 24px rgba(var(--rgb-cyan), 0.25);
 }
-.logo svg { width: 24px; fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linecap: round; }
+.logo svg { width: 38px; fill: none; stroke: var(--cyan); stroke-width: 4.2; stroke-linecap: round; } /* Wortmarke e-CoC, gleiche Striche wie die App-Icons */
+.logo .m { stroke: var(--mint); stroke-width: 2.4; }
 
 /* Glasfläche wie h2_basis */
 .glas {
@@ -304,7 +305,7 @@ mark { background: rgba(var(--rgb-bernstein), 0.3); color: inherit; border-radiu
   <main class="seite">
     <header class="kopf">
       <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+        <svg viewBox="0 0 64 64"><path d="M20.02 26.25A7.5 7.5 0 1 0 20.02 37.75M27.2 34.7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0M56.32 26.25A7.5 7.5 0 1 0 56.32 37.75"/><path class="m" d="M17.2 14A3.2 3.2 0 1 0 15.6 16.77M10.8 14L17.2 14M21 14L25 14M5.6 50L58.4 50M5.6 46.5L5.6 53.5M58.4 46.5L58.4 53.5"/></svg>
       </div>
       <div>
         <h1>e-CoC XML Viewer</h1>
@@ -387,7 +388,7 @@ mark { background: rgba(var(--rgb-bernstein), 0.3); color: inherit; border-radiu
     <p id="vorlagen-status" class="hinweis" role="status" aria-live="polite"></p>
   </dialog>
 <script>
-/*! e-CoC XML Viewer 1.4.0 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
+/*! e-CoC XML Viewer 1.4.1 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
 
 MIT License
 
@@ -959,7 +960,7 @@ return { skizzeDaten, geometrie, skizzeSvg };
 M['version.js'] = (() => {
 // Versionsstand – nur hier ändern. Steht in der Fußzeile und im Kopf von site/viewer.js.
 // Bei jeder Änderung: VERSION hochzählen (1.0.1 Fehler behoben, 1.1.0 neue Funktion), STAND setzen, CHANGELOG.md ergänzen, neu bauen.
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const STAND = '28.11.2026';
 
 return { VERSION, STAND };

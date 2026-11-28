@@ -46,7 +46,8 @@ button, input { font: inherit; color: inherit; }
   background: rgba(var(--rgb-cyan), 0.14); border: 1px solid rgba(var(--rgb-cyan), 0.35);
   box-shadow: 0 0 24px rgba(var(--rgb-cyan), 0.25);
 }
-.logo svg { width: 24px; fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linecap: round; }
+.logo svg { width: 38px; fill: none; stroke: var(--cyan); stroke-width: 4.2; stroke-linecap: round; } /* Wortmarke e-CoC, gleiche Striche wie die App-Icons */
+.logo .m { stroke: var(--mint); stroke-width: 2.4; }
 
 /* Glasfläche wie h2_basis */
 .glas {

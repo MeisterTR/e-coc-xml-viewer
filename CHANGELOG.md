@@ -2,6 +2,10 @@
 
 Versionsstand steht in `src/version.js` (Fußzeile). Neueste oben.
 
+## 1.4.1 – 28.11.2026
+
+- Neues Logo **Wortmarke „e-CoC“ mit Maßlinie** für App-Icons, Favicon und Seitenkopf, aus Strichen gezeichnet statt aus Schrift (sieht überall gleich aus).
+
 ## 1.4.0 – 28.11.2026
 
 - Neu: **als App installierbar** (Chrome/Edge: Installieren-Symbol in der Adressleiste, Android: „Zum Startbildschirm hinzufügen“). Läuft im eigenen Fenster, mit Verknüpfung „Skizzen-Vorlagen“ (Rechtsklick aufs App-Symbol).
