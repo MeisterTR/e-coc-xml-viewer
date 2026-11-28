@@ -1,12 +1,15 @@
-// Baut die Seite aus src/ nach site/: index.html, viewer.js (alle Module in einem klassischen Skript), style.css.
+// Baut die Seite aus src/ nach site/: index.html, viewer.js (alle Module in einem klassischen Skript), style.css
+// und die Offline-Datei e-coc-xml-viewer.html (alles in einer Datei, zum Herunterladen und Doppelklicken).
 // site/ geht auf GitHub Pages und läuft auch per Doppelklick (file://), ohne Server –
 // deshalb ein klassisches Skript statt ES-Module (Chrome lädt Module nicht von file://).
 // Start nach jeder Änderung in src/:  node bauen.mjs
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const src = new URL('src/', import.meta.url);
 const site = new URL('site/', import.meta.url);
-const MODULE = ['zip.js', 'coc.js', 'skizze.js', 'version.js', 'anzeige.js', 'ordner.js', 'start.js']; // Abhängigkeiten zuerst
+const MODULE = ['zip.js', 'coc.js', 'skizze.js', 'version.js', 'anzeige.js', 'ordner.js', 'vorlagen.js', 'start.js']; // Abhängigkeiten zuerst
+const OFFLINE = 'e-coc-xml-viewer.html';
 
 let js = '';
 for (const name of MODULE) {
@@ -20,10 +23,34 @@ for (const name of MODULE) {
 }
 
 const version = (await readFile(new URL('version.js', src), 'utf8')).match(/VERSION = '([^']+)'/)[1];
-const lizenz = await readFile(new URL('LICENSE', import.meta.url), 'utf8'); // MIT verlangt den Text in jeder Kopie
+const lizenz = (await readFile(new URL('LICENSE', import.meta.url), 'utf8')).trim(); // MIT verlangt den Text in jeder Kopie
+const viewer = `/*! e-CoC XML Viewer ${version} – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.\n\n${lizenz}\n*/\n'use strict';\n(() => {\nconst M = {};\n${js}})();\n`;
+const html = await readFile(new URL('index.html', src), 'utf8');
+const css = await readFile(new URL('style.css', src), 'utf8');
+
 await mkdir(site, { recursive: true });
-await writeFile(new URL('viewer.js', site),
-  `/*! e-CoC XML Viewer ${version} – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.\n\n${lizenz.trim()}\n*/\n'use strict';\n(() => {\nconst M = {};\n${js}})();\n`);
-await copyFile(new URL('index.html', src), new URL('index.html', site));
+await writeFile(new URL('viewer.js', site), viewer);
+await writeFile(new URL('index.html', site), html);
 await copyFile(new URL('style.css', src), new URL('style.css', site));
-console.log(`gebaut (Version ${version}): site/index.html, site/viewer.js, site/style.css`);
+
+// ---- Offline-Datei: CSS und JS eingebettet, gleiche Sicherheitsrichtlinie über Prüfsummen der eingebetteten Teile ----
+if (/<\/script|<!--/i.test(viewer) || /<\/style/i.test(css) || lizenz.includes('--')) throw new Error('nicht einbettbar: </script, <!--, </style oder -- im Inhalt');
+const ersetze = (text, muster, neu, was) => {
+  const ergebnis = text.replace(muster, () => neu);
+  if (ergebnis === text) throw new Error(`Offline-Datei: ${was} nicht gefunden`);
+  return ergebnis;
+};
+const sha = (inhalt) => `'sha256-${createHash('sha256').update(inhalt, 'utf8').digest('base64')}'`;
+const stil = `\n${css}`, skript = `\n${viewer}`;
+const csp = `default-src 'none'; script-src ${sha(skript)}; style-src ${sha(stil)}; img-src data:; base-uri 'none'; form-action 'none'`;
+let offline = html;
+offline = ersetze(offline, '<!doctype html>\n', `<!doctype html>\n<!--\ne-CoC XML Viewer ${version} – Offline-Datei, erzeugt von bauen.mjs\n\n${lizenz}\n-->\n`, 'doctype');
+offline = ersetze(offline, /<meta http-equiv="Content-Security-Policy" content="[^"]*">/, `<meta http-equiv="Content-Security-Policy" content="${csp}">`, 'Sicherheitsrichtlinie');
+offline = ersetze(offline, '<link rel="stylesheet" href="style.css">', `<style>${stil}</style>`, 'style.css');
+offline = ersetze(offline, / *<script src="viewer\.js" defer><\/script>\n/, '', 'viewer.js');
+offline = ersetze(offline, '</body>', `<script>${skript}</script>\n</body>`, '</body>'); // am Ende, eingebettete Skripte kennen kein defer
+offline = ersetze(offline, / · <a id="als-datei"[^>]*>[^<]*<\/a>/, '', 'Download-Link'); // in der Datei selbst sinnlos
+if (/(src|href)="(?!data:|https:)/.test(offline)) throw new Error('Offline-Datei verweist noch auf eine andere Datei');
+await writeFile(new URL(OFFLINE, site), offline);
+
+console.log(`gebaut (Version ${version}): site/index.html, site/viewer.js, site/style.css, site/${OFFLINE}`);

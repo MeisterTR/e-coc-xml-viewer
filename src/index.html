@@ -19,6 +19,9 @@
         <h1>e-CoC XML Viewer</h1>
         <p class="leise">IVI-Datensätze des KBA per FIN abrufen, ansehen und herunterladen</p>
       </div>
+      <button id="vorlagen-oeffnen" class="kopf-knopf" type="button" title="Skizzen-Vorlagen" aria-label="Skizzen-Vorlagen öffnen">
+        <svg viewBox="0 0 32 20" aria-hidden="true"><rect x="11" y="2" width="20" height="11" rx="1"/><path d="M2 13V7.5Q2 5 4.5 5H10V13Z"/><path d="M3.5 6.8h4v3h-4z"/><path d="M1 13H31"/><circle cx="7" cy="15.5" r="2.5"/><circle cx="25" cy="15.5" r="2.5"/></svg>
+      </button>
     </header>
 
     <section class="glas abfrage" aria-labelledby="abfrage-titel">
@@ -78,8 +81,19 @@
     </section>
 
     <footer class="fuss leise">
-      <p>© 2026 Tobias Rensen · MIT-Lizenz · <a href="https://github.com/MeisterTR/e-coc-xml-viewer" target="_blank" rel="noopener">Quellcode auf GitHub</a> · <span id="version"></span></p>
+      <p>© 2026 Tobias Rensen · MIT-Lizenz · <a href="https://github.com/MeisterTR/e-coc-xml-viewer" target="_blank" rel="noopener">Quellcode auf GitHub</a> · <a id="als-datei" href="e-coc-xml-viewer.html" download title="Alles in einer Datei, läuft ohne Internet per Doppelklick">Offline-Datei</a> · <span id="version"></span></p>
     </footer>
   </main>
+
+  <!-- Skizzen-Vorlagen: öffnet über das Lkw-Symbol oben rechts oder direkt mit #vorlagen -->
+  <dialog id="vorlagen-dialog" class="dialog" aria-labelledby="vorlagen-titel">
+    <div class="dialog-kopf">
+      <h2 id="vorlagen-titel" class="ueberschrift">Skizzen-Vorlagen</h2>
+      <button id="vorlagen-zu" class="knopf" type="button" aria-label="Schließen">✕</button>
+    </div>
+    <p class="hinweis leise">Antippen kopiert die Skizze als Bild – z. B. in OneNote mit Strg+V einfügen und die Maße eintragen.</p>
+    <div id="vorlagen" class="vorlagen-raster"></div>
+    <p id="vorlagen-status" class="hinweis" role="status" aria-live="polite"></p>
+  </dialog>
 </body>
 </html>

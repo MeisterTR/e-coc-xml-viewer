@@ -2,6 +2,7 @@
 // Deshalb: KBA-Abfrage im eigenen Fenster öffnen (FIN wird dort eingegeben) und den Download-Ordner beobachten.
 import { dateiOeffnen, zeigeStatus } from './anzeige.js';
 import { namen, neueDatei } from './ordner.js';
+import { DUNKEL, VORLAGEN, vorlageSvg } from './vorlagen.js';
 
 const $ = (id) => document.getElementById(id);
 const KBA = 'https://www.kba-online.de/ivicoc_prod/public-access/webapp/#/formular';
@@ -79,5 +80,69 @@ async function beobachten() {
 // Wer selbst eine Datei öffnet, braucht die Beobachtung nicht mehr.
 document.addEventListener('drop', () => lauf++);
 $('datei').addEventListener('change', () => lauf++);
+
+// ---------------- Skizzen-Vorlagen: Antippen kopiert ein PNG (z. B. für OneNote) ----------------
+// SVG → Bild (data:-URL, erlaubt die Sicherheitsrichtlinie) → Canvas → PNG
+async function alsPng(svg) {
+  const bild = new Image();
+  bild.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await bild.decode();
+  const c = document.createElement('canvas');
+  c.width = bild.naturalWidth;
+  c.height = bild.naturalHeight;
+  c.getContext('2d').drawImage(bild, 0, 0);
+  return new Promise((ok) => c.toBlob(ok, 'image/png'));
+}
+
+async function vorlageKopieren(knopf, v) {
+  const png = alsPng(vorlageSvg(v)); // transparent, lesbar auf hellem und dunklem OneNote; als Promise übergeben: Safari verlangt das im Klick
+  const meldung = $('vorlagen-status');
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    knopf.dataset.kopie = 'Skizze';
+    knopf.classList.remove('kopiert');
+    void knopf.offsetWidth; // Animation neu starten
+    knopf.classList.add('kopiert');
+    setTimeout(() => knopf.classList.remove('kopiert'), 1400);
+    meldung.textContent = `✓ ${v.titel} kopiert – in OneNote mit Strg+V einfügen.`;
+  } catch {
+    // Browser ohne Bild-Zwischenablage: dann als Datei speichern
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await png);
+    a.download = `Skizze ${v.titel}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    meldung.textContent = `Kopieren als Bild geht in diesem Browser nicht – ${v.titel} wurde als Datei gespeichert.`;
+  }
+}
+
+// Popup: Lkw-Symbol oben rechts oder direkt …/#vorlagen (als Lesezeichen)
+const dialog = $('vorlagen-dialog');
+const vorlagenZeigen = () => { if (!dialog.open) dialog.showModal(); };
+$('vorlagen-oeffnen').addEventListener('click', vorlagenZeigen);
+$('vorlagen-zu').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', (e) => { // Klick auf den abgedunkelten Hintergrund schließt
+  const r = dialog.getBoundingClientRect();
+  if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+});
+dialog.addEventListener('close', () => {
+  $('vorlagen-status').textContent = '';
+  if (location.hash === '#vorlagen') history.replaceState(null, '', location.pathname + location.search);
+});
+window.addEventListener('hashchange', () => { if (location.hash === '#vorlagen') vorlagenZeigen(); });
+if (location.hash === '#vorlagen') vorlagenZeigen();
+
+for (const v of VORLAGEN) {
+  const knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.className = 'vorlage';
+  knopf.title = 'Antippen kopiert die Skizze als Bild';
+  knopf.innerHTML = vorlageSvg(v, DUNKEL); // Vorschau in App-Farben; eigene, feste SVG-Vorlage
+  const name = document.createElement('span');
+  name.textContent = v.titel;
+  knopf.append(name);
+  knopf.addEventListener('click', () => vorlageKopieren(knopf, v));
+  $('vorlagen').append(knopf);
+}
 
 gemerkterOrdner().then((h) => { ordner = h; ordnerBereit(); });

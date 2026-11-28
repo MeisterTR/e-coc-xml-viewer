@@ -1,6 +1,13 @@
 # Änderungen
 
-Versionsstand steht in `public/version.js` (Fußzeile aller Versionen). Neueste oben.
+Versionsstand steht in `src/version.js` (Fußzeile). Neueste oben.
+
+## 1.3.0 – 28.11.2026
+
+- Neu: **Skizzen-Vorlagen** für die Fahrzeugaufnahme im Popup (Lkw-Symbol oben rechts oder `#vorlagen`): leere Seitenansichten mit Feldern zum Eintragen – Pkw, Transporter N1, Lkw 2/3/4-Achser, Sattelzugmaschine 2/3-Achser, Anhänger 750 kg, Anhänger 3500 kg 2-Achser, Deichselanhänger 2/3-Achser, Zentralachsanhänger 2-Achser, Sattelanhänger 2/3-Achser.
+  - Alle Maße ab Fahrzeugfront (bei Anhängern mit Deichsel ab Zugöse): Achsen, Aufbaubeginn, Tank Mitte, Königszapfen, Länge, Maß A; dazu Höhe, Breite und Tankinhalt.
+  - Antippen kopiert die Vorlage als Bild mit transparentem Hintergrund, lesbar auf hellem und dunklem Untergrund (z. B. OneNote hell/dunkel); ohne Bild-Zwischenablage wird sie als PNG gespeichert.
+- Neu: **Offline-Datei** `e-coc-xml-viewer.html` – alles in einer Datei zum Herunterladen (Link „Offline-Datei“ in der Fußzeile), wird bei jeder Änderung mitgebaut; gleiche Sicherheitsrichtlinie wie online (eingebettetes Skript/CSS über SHA-256-Prüfsummen erlaubt).
 
 ## 1.2.0 – 28.11.2026
 

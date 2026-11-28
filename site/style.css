@@ -213,6 +213,39 @@ mark { background: rgba(var(--rgb-bernstein), 0.3); color: inherit; border-radiu
 .roh .v { color: var(--mint); }
 .roh .k { color: var(--aus); }
 
+/* Lkw-Symbol oben rechts öffnet die Skizzen-Vorlagen */
+.kopf-knopf {
+  margin-left: auto; width: 46px; height: 44px; display: grid; place-items: center; flex: none; cursor: pointer;
+  border: 1px solid var(--linie); border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: var(--leise);
+  transition: color 0.15s, border-color 0.15s;
+}
+.kopf-knopf:hover { color: var(--cyan); border-color: rgba(var(--rgb-cyan), 0.5); }
+.kopf-knopf:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.kopf-knopf svg { width: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+
+/* Popup (eigene Regeln statt .glas: dessen position: relative würde das Popup aus der Mitte holen) */
+.dialog {
+  width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 18px; color: var(--text);
+  border: 1px solid var(--linie); border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)), var(--flaeche);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.dialog::backdrop { background: rgba(5, 10, 20, 0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.dialog-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-kopf .ueberschrift { margin: 0; }
+#vorlagen-status { color: var(--mint); min-height: 1.5em; }
+
+/* Skizzen-Vorlagen: Antippen kopiert */
+.vorlagen-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+.vorlage {
+  display: grid; gap: 6px; padding: 8px; cursor: copy; text-align: center; font-size: 13px; align-content: space-between;
+  border: 1px solid var(--linie); border-radius: 12px; background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.15s, background 0.15s;
+}
+.vorlage:hover { border-color: rgba(var(--rgb-cyan), 0.6); background: rgba(var(--rgb-cyan), 0.06); }
+.vorlage:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.vorlage svg { width: 100%; height: auto; border-radius: 8px; }
+
 /* Fußzeile: Hinweis, Quelle, Copyright, Version */
 .fuss { display: grid; gap: 4px; padding: 16px 0 0; text-align: center; font-size: 12px; border-top: 1px solid var(--linie); }
 .fuss a { color: var(--cyan); }

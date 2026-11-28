@@ -15,6 +15,7 @@ Fahrzeugskizze, Massen, Achs- und Anhängelasten. Läuft komplett im Browser, oh
 - **Klick kopiert** – ein Klick auf einen Wert kopiert ihn, bei Zahlen ohne Einheit
 - **Struktur- und XML-Ansicht** mit Filter
 - **Speichern** als XML oder ZIP, Dateiname = FIN
+- **Skizzen-Vorlagen** für die Fahrzeugaufnahme – leere Seitenansichten mit Maßketten, ein Tipp kopiert sie als Bild (z. B. für OneNote)
 
 ## So geht's
 
@@ -39,9 +40,16 @@ Ohne verbundenen Ordner (oder in Firefox/Safari): die heruntergeladene Datei ein
 
 ![Skizze eines Transporters](docs/transporter.png)
 
-## Offline nutzen
+## Skizzen-Vorlagen für die Fahrzeugaufnahme
 
-Den Ordner [`site/`](site/) herunterladen (drei Dateien) und `index.html` per Doppelklick öffnen – kein Server und kein Internet nötig (außer für die KBA-Abfrage selbst).
+Das Lkw-Symbol oben rechts (oder direkt https://coc.i-rensen.de/#vorlagen) öffnet leere Seitenansichten: Pkw, Transporter N1, Lkw mit 2, 3 und 4 Achsen, Sattelzugmaschine mit 2 und 3 Achsen, Anhänger 750 kg und 3500 kg (2 Achsen), Deichselanhänger mit 2 und 3 Achsen, Zentralachsanhänger und Sattelanhänger mit 2 und 3 Achsen.
+Alle Maße werden **ab Fahrzeugfront** eingetragen (bei Anhängern mit Deichsel ab Zugöse): Achsen, Aufbaubeginn, Tank Mitte, Königszapfen, Länge und Maß A – dazu Höhe, Breite und Tankinhalt.
+**Antippen kopiert die Vorlage als Bild** (transparenter Hintergrund, lesbar in hellem und dunklem OneNote) – in OneNote mit Strg+V einfügen und die Maße eintragen. Kann der Browser keine Bilder kopieren, wird die Vorlage als PNG gespeichert.
+
+## Online oder als Datei
+
+- **Online:** https://coc.i-rensen.de
+- **Als Datei:** [`e-coc-xml-viewer.html`](https://coc.i-rensen.de/e-coc-xml-viewer.html) herunterladen (auf der Seite unten „Offline-Datei“, im Repo [`site/e-coc-xml-viewer.html`](site/e-coc-xml-viewer.html)) und per Doppelklick öffnen. Eine einzige Datei mit allem drin, kein Server und kein Internet nötig (außer für die KBA-Abfrage selbst). Sie wird bei jeder Änderung automatisch mitgebaut und ist immer auf dem Stand der Online-Version.
 
 ## Datenschutz
 
@@ -62,8 +70,8 @@ Keine Abhängigkeiten, nur Node (≥ 20) zum Bauen und Testen.
 
 | Ordner | Inhalt |
 |---|---|
-| `src/` | Quellen: Seite (`index.html`, `style.css`), Abfrage und Download-Ordner (`start.js`, `ordner.js`), Anzeige (`anzeige.js`), CoC-Zuordnung (`coc.js`), Skizze (`skizze.js`), ZIP (`zip.js`), Version (`version.js`) |
-| `site/` | gebaute Seite (`index.html`, `viewer.js`, `style.css`) – wird von `bauen.mjs` erzeugt, nicht von Hand ändern |
+| `src/` | Quellen: Seite (`index.html`, `style.css`), Abfrage, Download-Ordner und Vorlagen-Knöpfe (`start.js`, `ordner.js`), Skizzen-Vorlagen (`vorlagen.js`), Anzeige (`anzeige.js`), CoC-Zuordnung (`coc.js`), Skizze (`skizze.js`), ZIP (`zip.js`), Version (`version.js`) |
+| `site/` | gebaute Seite (`index.html`, `viewer.js`, `style.css`) und Offline-Datei `e-coc-xml-viewer.html` – wird von `bauen.mjs` erzeugt, nicht von Hand ändern |
 | `beispiele/` | fiktive Beispiel-XMLs |
 | `test/` | Tests |
 | `docs/` | Bilder für dieses README |
@@ -74,7 +82,7 @@ for t in test/*.test.mjs; do node "$t"; done    # Tests
 ```
 
 `viewer.js` ist ein klassisches Skript (keine ES-Module), damit `site/index.html` auch per Doppelklick läuft.
-Die Seite verbietet sich per Sicherheitsrichtlinie jeden Netzwerkaufruf.
+Seite und Offline-Datei verbieten sich per Sicherheitsrichtlinie jeden Netzwerkaufruf (die Offline-Datei erlaubt ihr eingebettetes Skript und CSS über SHA-256-Prüfsummen).
 
 **Version:** steht nur in `src/version.js` (Fußzeile, Kopf von `viewer.js`). Änderungen in [`CHANGELOG.md`](CHANGELOG.md).
 
