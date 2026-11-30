@@ -167,7 +167,7 @@ function skizze(doc, abschnitte) {
     const zeilen = felder.flatMap(([nr, kurz]) => alle.filter((z) => z.nr === nr).map((z) => cocZeile(z, kurz)));
     if (titel === 'Maße') {
       const g = geometrie(daten);
-      if (g) zeilen.push(cocZeile({ nr: '', name: 'Überhang vorne', werte: [`${g.geschaetzt.includes('Überhänge') ? '≈ ' : ''}${Math.round(g.vorne)} mm`] }, 'Überhang vorne (berechnet)'));
+      if (g && !g.schematisch.includes('Überhänge')) zeilen.push(cocZeile({ nr: '', name: 'Überhang vorne', werte: [`${Math.round(g.vorne)} mm`] }, 'Überhang vorne (berechnet)'));
     }
     if (!zeilen.length) continue;
     werte.append(element('h3', '', titel), ...zeilen);
@@ -175,7 +175,7 @@ function skizze(doc, abschnitte) {
   $('skizze-svg').innerHTML = svg;
   const g = geometrie(daten);
   $('skizze-hinweis').textContent = svg
-    ? `schematisch, maßstäblich · ${daten.pkw ? 'Pkw' : daten.transporter ? 'Transporter' : daten.leichtLkw ? 'leichter Lkw' : 'Lkw'}${g?.geschaetzt.length ? ` · geschätzt: ${g.geschaetzt.join(', ')}` : ''}`
+    ? `schematisch, maßstäblich · ${daten.pkw ? 'Pkw' : daten.transporter ? 'Transporter' : daten.leichtLkw ? 'leichter Lkw' : 'Lkw'}${g?.schematisch.length ? ` · ohne Maß, nicht im CoC: ${g.schematisch.join(', ')}` : ''}`
     : '· keine Maße für eine Zeichnung';
   $('skizze').hidden = !svg && !werte.children.length;
 }

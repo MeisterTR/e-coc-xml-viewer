@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-e-CoC XML Viewer 1.4.1 – Offline-Datei, erzeugt von bauen.mjs
+e-CoC XML Viewer 1.4.2 – Offline-Datei, erzeugt von bauen.mjs
 
 MIT License
 
@@ -27,7 +27,7 @@ SOFTWARE.
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eM5snacC20pNt78FccRyGyVewN+Y1GHRk8qTU+Cjn6M='; style-src 'sha256-tTEIYTwldNXRsxB43sF2w4Bvmx1cSj24PKtoOOxy7QQ='; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WN4LsXvnYEEHdLuaLk3yUn447JuvR0VgysoM4e96wOo='; style-src 'sha256-2EcSufGAOWxoCOecVcAHrGKeTWvNy1Ko9ElXBuG8Muo='; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>e-CoC XML Viewer</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c1529'/%3E%3Cpath d='M20.02 26.25A7.5 7.5 0 1 0 20.02 37.75M27.2 34.7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0M56.32 26.25A7.5 7.5 0 1 0 56.32 37.75' fill='none' stroke='%234fc3f7' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M17.2 14A3.2 3.2 0 1 0 15.6 16.77M10.8 14L17.2 14M21 14L25 14M5.6 50L58.4 50M5.6 46.5L5.6 53.5M58.4 46.5L58.4 53.5' fill='none' stroke='%235fe0a8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -178,6 +178,7 @@ body.ziehen::after {
 .sk-linie, .sk-linie-flaeche { fill: none; stroke: var(--leise); stroke-width: 1; opacity: 0.6; }
 .sk-gestrichelt { fill: none; stroke: var(--leise); stroke-width: 1.2; stroke-dasharray: 8 6; }
 .sk-rad { fill: #0a1222; stroke: var(--leise); stroke-width: 2; }
+.sk-rad.sk-offen { stroke-dasharray: 5 4; } /* Achslage nicht im CoC */
 .sk-felge { fill: rgba(255, 255, 255, 0.14); }
 .sk-kupplung { fill: none; stroke: var(--text); stroke-width: 2; }
 .sk-boden { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1.5; }
@@ -388,7 +389,7 @@ mark { background: rgba(var(--rgb-bernstein), 0.3); color: inherit; border-radiu
     <p id="vorlagen-status" class="hinweis" role="status" aria-live="polite"></p>
   </dialog>
 <script>
-/*! e-CoC XML Viewer 1.4.1 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
+/*! e-CoC XML Viewer 1.4.2 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
 
 MIT License
 
@@ -812,15 +813,21 @@ function skizzeDaten(doc) {
   };
 }
 
-// Achspositionen in mm ab Fahrzeugfront. Überhang vorne = Länge − Radstand − Überhang hinten.
+// Achspositionen in mm ab Fahrzeugfront. Überhang vorne = Länge − Radstand − Überhang hinten (exakt).
+// Fehlt etwas im CoC, wird nur die Lage zum Zeichnen angenommen und in „schematisch“ vermerkt – bemaßt wird das nicht.
 function geometrie({ pkw, transporter, laenge, radstand, ueberhangHinten, achsen }) {
   const anzahl = Math.max(achsen.length, 2);
-  const geschaetzt = [];
+  const schematisch = [];
   let abstaende = achsen.slice(0, -1).map((a) => a.abstand);
   if (abstaende.length !== anzahl - 1 || abstaende.some((a) => !a)) {
     if (!radstand) return null;
-    abstaende = Array(anzahl - 1).fill(radstand / (anzahl - 1));
-    if (anzahl > 2) geschaetzt.push('Achsabstände');
+    // Ohne 4.1 nur zum Zeichnen (Radstand = Achse 1 bis letzte): hinten Tandem 1350 mm, ab 4 Achsen vorne 2000 mm,
+    // der Rest liegt zwischen den Gruppen. Passt das nicht in den Radstand, gleichmäßig verteilen.
+    const vorneGruppe = anzahl >= 4 ? 2 : 1;
+    const typisch = Array.from({ length: anzahl - 1 }, (_, i) => (i < vorneGruppe - 1 ? 2000 : i >= vorneGruppe ? 1350 : 0));
+    const rest = radstand - typisch.reduce((s, a) => s + a, 0);
+    abstaende = rest > 1350 ? typisch.map((a) => a || rest) : Array(anzahl - 1).fill(radstand / (anzahl - 1));
+    if (anzahl > 2) schematisch.push('Achsabstände');
   }
   const radstandSumme = abstaende.reduce((s, a) => s + a, 0);
   if (!laenge) return null;
@@ -831,12 +838,12 @@ function geometrie({ pkw, transporter, laenge, radstand, ueberhangHinten, achsen
   } else {
     vorne = (laenge - radstandSumme) * (pkw || transporter ? 0.45 : 0.3);
     hinten = laenge - radstandSumme - vorne;
-    geschaetzt.push('Überhänge');
+    schematisch.push('Überhänge');
   }
   if (vorne <= 0 || hinten < 0) return null; // widersprüchliche Daten → lieber keine Skizze
   const positionen = [vorne];
   for (const a of abstaende) positionen.push(positionen.at(-1) + a);
-  return { laenge, vorne, hinten, abstaende, positionen, geschaetzt };
+  return { laenge, vorne, hinten, abstaende, positionen, schematisch };
 }
 
 const sicher = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -853,7 +860,7 @@ function skizzeSvg(d) {
   const hMax = d.pkw ? (d.hoehe ?? 1450) : Math.max(fahrerhaus, aufbau);
   const G = 24 + hMax * s; // Bodenlinie
   const x = (v) => RAND + v * s, y = (v) => G - v * s;
-  const L = g.laenge, ungefaehr = (art) => (g.geschaetzt.includes(art) ? '≈ ' : '');
+  const L = g.laenge, ohneMass = (art) => g.schematisch.includes(art);
   const teile = [];
   const text = (px, py, t, klasse, anker = 'middle') => teile.push(`<text x="${px.toFixed(1)}" y="${py.toFixed(1)}" class="${klasse}" text-anchor="${anker}">${t}</text>`);
   const poly = (punkte, klasse) => teile.push(`<polygon class="${klasse}" points="${punkte.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(' ')}"/>`);
@@ -909,7 +916,8 @@ function skizzeSvg(d) {
   const r = d.pkw ? 320 : d.transporter ? 360 : 510 * k;
   g.positionen.forEach((pos, i) => {
     const a = d.achsen[i] ?? { nr: String(i + 1), merkmale: [] };
-    teile.push(`<circle class="sk-rad" cx="${x(pos)}" cy="${y(r)}" r="${r * s}"/><circle class="sk-felge" cx="${x(pos)}" cy="${y(r)}" r="${r * s * 0.45}"/>`);
+    const lageOffen = ohneMass('Achsabstände') && i > 0 && i < g.positionen.length - 1; // Lage nicht im CoC → gestrichelt
+    teile.push(`<circle class="sk-rad${lageOffen ? ' sk-offen' : ''}" cx="${x(pos)}" cy="${y(r)}" r="${r * s}"/><circle class="sk-felge" cx="${x(pos)}" cy="${y(r)}" r="${r * s * 0.45}"/>`);
     let zy = G + 22;
     const zeile = (t, klasse) => { text(x(pos), zy, t, klasse); zy += 17; };
     zeile(`<tspan class="sk-nr">A${sicher(a.nr)}</tspan>${a.merkmale.length ? ` · ${sicher(a.merkmale.join(', '))}` : ''}`, 'sk-klein');
@@ -924,7 +932,7 @@ function skizzeSvg(d) {
   const nr = (n) => `<tspan class="sk-nr">${n}</tspan> `;
   const hilfslinie = (v, von, bis, max) => teile.push(`<line class="sk-hilfslinie${max ? ' sk-max' : ''}" x1="${x(v)}" y1="${von}" x2="${x(v)}" y2="${bis + 6}"/>`);
   hilfslinie(0, y(300), d.massA ? yA : yGesamt);
-  g.positionen.forEach((v) => hilfslinie(v, G, yKette));
+  g.positionen.forEach((v, i) => { if (!ohneMass('Achsabstände') || i === 0 || i === g.positionen.length - 1) hilfslinie(v, G, yKette); });
   hilfslinie(L, y(300), yGesamt, d.laengeMax || d.ueberhangMax);
   if (d.massA) teile.push(`<line class="sk-hilfslinie${d.massAMax ? ' sk-max' : ''}" x1="${xK}" y1="${y(hk) + 5}" x2="${xK}" y2="${yA + 6}"/>`);
   // max: gestrichelte Maßlinie + „max.“ vor dem Wert
@@ -936,11 +944,12 @@ function skizzeSvg(d) {
     text(mitte, yy - 7, `${max ? 'max. ' : ''}${wert}`, max ? 'sk-wert sk-max-text' : 'sk-wert');
     text(mitte, yy + 18, beschriftung, 'sk-klein');
   };
-  mass(0, g.vorne, yKette, `${ungefaehr('Überhänge')}${mm(g.vorne)}`, 'Überhang vorne');
-  g.abstaende.forEach((a, i) => mass(g.positionen[i], g.positionen[i + 1], yKette, `${ungefaehr('Achsabstände')}${mm(a)}`,
+  // Nur Maße aus dem CoC (Überhang vorne exakt daraus berechnet) – nichts Geschätztes
+  if (!ohneMass('Überhänge')) mass(0, g.vorne, yKette, mm(g.vorne), 'Überhang vorne');
+  if (ohneMass('Achsabstände')) mass(g.positionen[0], g.positionen.at(-1), yKette, mm(d.radstand), `${nr('4')}Radstand Achse 1–${g.positionen.length}`);
+  else g.abstaende.forEach((a, i) => mass(g.positionen[i], g.positionen[i + 1], yKette, mm(a),
     g.abstaende.length === 1 ? `${nr('4')}Radstand` : `${nr('4.1')}Achse ${i + 1}–${i + 2}`));
-  mass(g.positionen.at(-1), L, yKette, `${ungefaehr('Überhänge')}${mm(g.hinten)}`,
-    `${d.ueberhangHinten ? nr(d.ueberhangMax ? '12.1' : '12') : ''}Überhang hinten`, d.ueberhangMax);
+  if (!ohneMass('Überhänge')) mass(g.positionen.at(-1), L, yKette, mm(g.hinten), `${nr(d.ueberhangMax ? '12.1' : '12')}Überhang hinten`, d.ueberhangMax);
   mass(0, L, yGesamt, mm(L), `${nr(d.laengeMax ? '5.1' : '5')}Länge`, d.laengeMax);
   if (d.massA) mass(0, d.massA, yA, mm(d.massA), `${nr('9')}Maß A · Front bis Mitte Kupplung`, d.massAMax);
 
@@ -960,8 +969,8 @@ return { skizzeDaten, geometrie, skizzeSvg };
 M['version.js'] = (() => {
 // Versionsstand – nur hier ändern. Steht in der Fußzeile und im Kopf von site/viewer.js.
 // Bei jeder Änderung: VERSION hochzählen (1.0.1 Fehler behoben, 1.1.0 neue Funktion), STAND setzen, CHANGELOG.md ergänzen, neu bauen.
-const VERSION = '1.4.1';
-const STAND = '28.11.2026';
+const VERSION = '1.4.2';
+const STAND = '30.11.2026';
 
 return { VERSION, STAND };
 })();
@@ -1136,7 +1145,7 @@ function skizze(doc, abschnitte) {
     const zeilen = felder.flatMap(([nr, kurz]) => alle.filter((z) => z.nr === nr).map((z) => cocZeile(z, kurz)));
     if (titel === 'Maße') {
       const g = geometrie(daten);
-      if (g) zeilen.push(cocZeile({ nr: '', name: 'Überhang vorne', werte: [`${g.geschaetzt.includes('Überhänge') ? '≈ ' : ''}${Math.round(g.vorne)} mm`] }, 'Überhang vorne (berechnet)'));
+      if (g && !g.schematisch.includes('Überhänge')) zeilen.push(cocZeile({ nr: '', name: 'Überhang vorne', werte: [`${Math.round(g.vorne)} mm`] }, 'Überhang vorne (berechnet)'));
     }
     if (!zeilen.length) continue;
     werte.append(element('h3', '', titel), ...zeilen);
@@ -1144,7 +1153,7 @@ function skizze(doc, abschnitte) {
   $('skizze-svg').innerHTML = svg;
   const g = geometrie(daten);
   $('skizze-hinweis').textContent = svg
-    ? `schematisch, maßstäblich · ${daten.pkw ? 'Pkw' : daten.transporter ? 'Transporter' : daten.leichtLkw ? 'leichter Lkw' : 'Lkw'}${g?.geschaetzt.length ? ` · geschätzt: ${g.geschaetzt.join(', ')}` : ''}`
+    ? `schematisch, maßstäblich · ${daten.pkw ? 'Pkw' : daten.transporter ? 'Transporter' : daten.leichtLkw ? 'leichter Lkw' : 'Lkw'}${g?.schematisch.length ? ` · ohne Maß, nicht im CoC: ${g.schematisch.join(', ')}` : ''}`
     : '· keine Maße für eine Zeichnung';
   $('skizze').hidden = !svg && !werte.children.length;
 }

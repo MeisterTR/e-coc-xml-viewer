@@ -8,17 +8,39 @@ const achse = (abstand) => ({ nr: '', abstand, merkmale: [] });
 let g = geometrie({ laenge: 10804, radstand: 5200, ueberhangHinten: 4239, achsen: [achse(null), achse(null)] });
 assert.equal(g.vorne, 1365);
 assert.deepEqual(g.positionen, [1365, 6565]);
-assert.deepEqual(g.geschaetzt, []);
+assert.deepEqual(g.schematisch, []);
 
 // 3 Achsen mit Achsabständen aus 4.1
 g = geometrie({ laenge: 9890, radstand: 6250, ueberhangHinten: 2244, achsen: [achse(4900), achse(1350), achse(null)] });
 assert.deepEqual(g.positionen, [1396, 6296, 7646]);
 assert.equal(g.hinten, 2244);
 
-// Pkw ohne Überhang hinten → Überhänge geschätzt
+// 3 Achsen ohne 4.1, nur Radstand (Achse 1 bis 3) → Lage von Achse 2 nur schematisch
+g = geometrie({ laenge: 9890, radstand: 6250, ueberhangHinten: 2244, achsen: [achse(null), achse(null), achse(null)] });
+assert.deepEqual(g.positionen, [1396, 6296, 7646]);
+assert.deepEqual(g.schematisch, ['Achsabstände']);
+// 4 Achsen → vorne 2000, hinten 1350, Rest dazwischen; zu kurzer Radstand → gleichmäßig
+g = geometrie({ laenge: 10500, radstand: 7000, ueberhangHinten: 2000, achsen: [achse(null), achse(null), achse(null), achse(null)] });
+assert.deepEqual(g.abstaende, [2000, 3650, 1350]);
+g = geometrie({ laenge: 6000, radstand: 2400, ueberhangHinten: 1500, achsen: [achse(null), achse(null), achse(null)] });
+assert.deepEqual(g.abstaende, [1200, 1200]);
+
+// … in der Skizze aber nur CoC-Maße: Radstand Achse 1–3 statt angenommener Einzelabstände, Achse 2 gestrichelt
+let svg = skizzeSvg({ laenge: 9890, radstand: 6250, ueberhangHinten: 2244, achsen: [achse(null), achse(null), achse(null)] });
+assert.match(svg, /6250 mm/);
+assert.match(svg, /Radstand Achse 1–3/);
+assert.match(svg, /sk-rad sk-offen/);
+assert.doesNotMatch(svg, /≈|4900 mm|1350 mm|4\.1<\/tspan>/);
+assert.match(svg, /1396 mm/); // Überhang vorne exakt aus Länge − Radstand − Überhang hinten
+
+// Pkw ohne Überhang hinten → Lage der Achsen nur schematisch, Überhänge ohne Maß
 g = geometrie({ pkw: true, laenge: 4500, radstand: 2700, ueberhangHinten: null, achsen: [] });
 assert.equal(Math.round(g.vorne), 810);
-assert.deepEqual(g.geschaetzt, ['Überhänge']);
+assert.deepEqual(g.schematisch, ['Überhänge']);
+svg = skizzeSvg({ pkw: true, laenge: 4500, radstand: 2700, ueberhangHinten: null, achsen: [] });
+assert.match(svg, /2700 mm/);
+assert.match(svg, /4500 mm/);
+assert.doesNotMatch(svg, /≈|Überhang|810 mm/);
 
 // Transporter (N1) ohne Überhang hinten: Überhang vorne wie beim Pkw geschätzt; Kastenwagen, Koffer, Fahrgestell, kurz/niedrig
 g = geometrie({ transporter: true, laenge: 6000, radstand: 3700, ueberhangHinten: null, achsen: [] });
@@ -39,7 +61,7 @@ assert.match(skizzeSvg({ laenge: 10804, radstand: 5200, ueberhangHinten: 4239, a
 
 // Nur Höchstmaße → gestrichelt mit „max.“ und 5.1/12.1; Ist-Maße → durchgezogen mit 5/12
 const volvo = { laenge: 10804, radstand: 5200, ueberhangHinten: 4239, achsen: [achse(null), achse(null)] };
-let svg = skizzeSvg({ ...volvo, laengeMax: true, ueberhangMax: true });
+svg = skizzeSvg({ ...volvo, laengeMax: true, ueberhangMax: true });
 assert.match(svg, /max\. 10804 mm/);
 assert.match(svg, /max\. 4239 mm/);
 assert.match(svg, /5\.1<\/tspan> Länge/);

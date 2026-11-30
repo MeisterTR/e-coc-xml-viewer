@@ -2,6 +2,13 @@
 
 Versionsstand steht in `src/version.js` (Fußzeile). Neueste oben.
 
+## 1.4.2 – 30.11.2026
+
+- Skizze bemaßt **nur noch Werte aus dem CoC** (plus Überhang vorne, exakt aus Länge − Radstand − Überhang hinten), keine „≈“-Schätzungen mehr:
+  - Fehlen die Achsabstände (4.1), steht nur der Radstand als „Radstand Achse 1–n“; mittlere Achsen sind gestrichelt und ohne Maß gezeichnet (Lage schematisch, hinten als Tandem statt mittig).
+  - Fehlt der Überhang hinten, entfallen beide Überhang-Maße (auch in der Werteliste).
+  - Hinweis über der Skizze: „ohne Maß, nicht im CoC: …“.
+
 ## 1.4.1 – 28.11.2026
 
 - Neues Logo **Wortmarke „e-CoC“ mit Maßlinie** für App-Icons, Favicon und Seitenkopf, aus Strichen gezeichnet statt aus Schrift (sieht überall gleich aus).

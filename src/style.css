@@ -144,6 +144,7 @@ body.ziehen::after {
 .sk-linie, .sk-linie-flaeche { fill: none; stroke: var(--leise); stroke-width: 1; opacity: 0.6; }
 .sk-gestrichelt { fill: none; stroke: var(--leise); stroke-width: 1.2; stroke-dasharray: 8 6; }
 .sk-rad { fill: #0a1222; stroke: var(--leise); stroke-width: 2; }
+.sk-rad.sk-offen { stroke-dasharray: 5 4; } /* Achslage nicht im CoC */
 .sk-felge { fill: rgba(255, 255, 255, 0.14); }
 .sk-kupplung { fill: none; stroke: var(--text); stroke-width: 2; }
 .sk-boden { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1.5; }
