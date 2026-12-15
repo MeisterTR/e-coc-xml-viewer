@@ -2,6 +2,12 @@
 
 Versionsstand steht in `src/version.js` (Fußzeile). Neueste oben.
 
+## 1.4.4 – 15.12.2026
+
+- **Internationale Massen** (z. B. nach 96/53/EG) stehen jetzt bei 17.1–17.4, jeweils nach den nationalen Werten, auch in der Werteliste unter der Skizze.
+- „Tatsächliche Masse des unvollständigen Fahrzeugs“ steht bei den Massen, ohne Nummer (im CoC-Muster der VO (EU) 2020/683 gibt es keine).
+- Gefahrgut-Genehmigung nach UN-Regelung Nr. 105 als **Feld 50** unter „Sonstiges“.
+
 ## 1.4.3 – 15.12.2026
 
 - Skizze erscheint jetzt auch, wenn im CoC **weder Länge (5) noch Höchstlänge (5.1)** steht (z. B. Fahrgestelle): bemaßt werden Achsabstände bzw. Radstand und Überhang hinten; Länge und Überhang vorne bleiben ohne Maß, der Hinweis über der Skizze nennt sie.

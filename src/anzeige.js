@@ -150,8 +150,8 @@ function coc(abschnitte) {
 
 // ---- Skizze: Seitenansicht + die wichtigsten Massen, Anhängelasten und Maße auf einen Blick ----
 const SKIZZE_WERTE = [
-  ['Massen', [['16.1', 'Techn. zul. Gesamtmasse'], ['17.1', 'Zul. Gesamtmasse national'], ['13', 'Masse fahrbereit'], ['13.2', 'Tatsächliche Masse'], ['14', 'Masse fahrbereit (unvollständig)'],
-    ['15', 'Mindestmasse nach Vervollständigung'], ['16.4', 'Techn. zul. Zuggesamtmasse'], ['17.4', 'Zul. Zuggesamtmasse national']]],
+  ['Massen', [['16.1', 'Techn. zul. Gesamtmasse'], ['17.1', 'Zul. Gesamtmasse national/international'], ['13', 'Masse fahrbereit'], ['13.2', 'Tatsächliche Masse'], ['14', 'Masse fahrbereit (unvollständig)'],
+    ['15', 'Mindestmasse nach Vervollständigung'], ['16.4', 'Techn. zul. Zuggesamtmasse'], ['17.4', 'Zul. Zuggesamtmasse national/international']]],
   ['Anhängelasten', [['18.1', 'Deichselanhänger'], ['18.2', 'Sattelanhänger'], ['18.3', 'Zentralachsanhänger'], ['18.3.1', 'Starrdeichselanhänger'],
     ['18.4', 'Ungebremst'], ['19', 'Stützlast'], ['45.1', 'Kupplung Kennwerte']]],
   ['Maße', [['5', 'Länge'], ['5.1', 'Länge max.'], ['6', 'Breite'], ['6.1', 'Breite max.'], ['7', 'Höhe'], ['7.1', 'Höhe max.'], ['4', 'Radstand'], ['4.1', 'Achsabstände'],

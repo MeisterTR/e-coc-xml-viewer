@@ -153,6 +153,8 @@ const FELDER = [
 
   ['14', 'Masse des unvollständigen Fahrzeugs in fahrbereitem Zustand', (q) => mit(q.t('MassIncompleteVehRunningOrder'), 'kg')],
   ['14.1', 'Verteilung dieser Masse auf die Achsen', (q) => q.proAchse(['DistribMassIncompleteVehAxle', 'DistrOfMassRunningOrderAxle'], 'kg')],
+  // Im CoC-Muster (VO (EU) 2020/683) ohne Nummer; 14 ist die Masse in fahrbereitem Zustand, also nicht gleichsetzen
+  [null, 'Tatsächliche Masse des unvollständigen Fahrzeugs', (q) => mit(q.t('ActualMassIncomplVehicle'), 'kg'), 'Massen'],
   ['15', 'Mindestmasse des Fahrzeugs nach Vervollständigung', (q) => mit(q.t('MinMassVehCompleted'), 'kg')],
   ['15.1', 'Verteilung dieser Masse auf die Achsen', (q) => q.proAchse('DistribMassCompletedVehAxleMin', 'kg')],
   ['16.1', 'Technisch zulässige Gesamtmasse im beladenen Zustand', (q) => mit(q.t('TechnPermMaxLadenMass'), 'kg')],
@@ -164,21 +166,31 @@ const FELDER = [
     return masse && `Achsgruppe ${n}${achsen.length ? ` (Achse ${achsen.join('+')})` : ''}: ${mit(masse, 'kg')}`;
   })],
   ['16.4', 'Technisch zulässige Gesamtmasse der Fahrzeugkombination', (q) => mit(q.t('TechnPermMaxMassCombination'), 'kg')],
-  // 17.x: nationale Massen je Mitgliedstaat (IVI: InServiceMaxMassNat…, …AxleNat…, …AxleGrNat…)
+  // 17.x: national je Mitgliedstaat (IVI: InServiceMaxMassNat…, …AxleNat…, …AxleGrNat…), danach international je Vorschrift, z. B. 96/53/EG (…Int…)
   ['17', 'Für die Zulassung/den Betrieb im innerstaatlichen/grenzüberschreitenden Verkehr vorgesehene zulässige Gesamtmassen: Mitgliedstaat', (q) => q.alle('InServiceMaxMassNatGroup').map((g) =>
     [q.t('MaxPermMassNatTraffCountryCode', g), q.t('MaxPermMassNatTraffMemStateNr', g) && `(${q.t('MaxPermMassNatTraffMemStateNr', g)})`].filter(Boolean).join(' '))],
-  ['17.1', 'Vorgesehene zulässige Gesamtmasse im beladenen Zustand', (q) => q.alle('InServiceMaxMassNatGroup').map((g) =>
-    q.t('MaxPermLadenMassNational', g) && `${q.t('MaxPermMassNatTraffCountryCode', g)}: ${mit(q.t('MaxPermLadenMassNational', g), 'kg')}`)],
-  ['17.2', 'Vorgesehene zulässige Gesamtmasse je Achse', (q) => q.alle('AxleGroup').flatMap((a) => q.alle('MaxPermLadenMassAxleNatGroup', a).map((g) => {
+  ['17.1', 'Vorgesehene zulässige Gesamtmasse im beladenen Zustand', (q) => [...q.alle('InServiceMaxMassNatGroup').map((g) =>
+    q.t('MaxPermLadenMassNational', g) && `${q.t('MaxPermMassNatTraffCountryCode', g)}: ${mit(q.t('MaxPermLadenMassNational', g), 'kg')}`),
+  ...q.alle('InServiceMaxMassIntGroup').map((g) =>
+    q.t('MaxPermLadenMassInternational', g) && `International (${q.t('MaxPermMassIntTrafficRegul', g)}): ${mit(q.t('MaxPermLadenMassInternational', g), 'kg')}`)]],
+  ['17.2', 'Vorgesehene zulässige Gesamtmasse je Achse', (q) => [...q.alle('AxleGroup').flatMap((a) => q.alle('MaxPermLadenMassAxleNatGroup', a).map((g) => {
     q.teilbaum(g);
     return `Achse ${q.t('AxleNumber', a)} (${q.t('MaxPermLadenMassAxleCountrCode', g)}): ${mit(q.t('MaxPermLadenMassAxleNational', g), 'kg')}`;
-  }))],
-  ['17.3', 'Vorgesehene zulässige Gesamtmasse je Achsgruppe', (q) => q.alle('AxleGroupGroup').flatMap((gr) => q.alle('MaxPermLadenMassAxleGrNatGroup', gr).map((g) => {
+  })), ...q.alle('AxleGroup').flatMap((a) => q.alle('MaxPermLadenMassAxleIntGroup', a).map((g) => {
+    const masse = q.t('MaxPermLadenMassAxleInt', g);
+    return masse && `Achse ${q.t('AxleNumber', a)} (${q.t('MaxPermLadenMassTrafficRegul', g)}): ${mit(masse, 'kg')}`;
+  }))]],
+  ['17.3', 'Vorgesehene zulässige Gesamtmasse je Achsgruppe', (q) => [...q.alle('AxleGroupGroup').flatMap((gr) => q.alle('MaxPermLadenMassAxleGrNatGroup', gr).map((g) => {
     q.teilbaum(g);
     return `Achsgruppe ${q.t('AxleGroupNumber', gr)} (${q.t('MaxPermLadenMassAxleGrCCode', g)}): ${mit(q.t('MaxPermLadenMassAxleGrNat', g), 'kg')}`;
-  }))],
-  ['17.4', 'Vorgesehene zulässige Gesamtmasse der Fahrzeugkombination', (q) => q.alle('InServiceMaxMassNatGroup').map((g) =>
-    q.t('MaxPermMassCombinationNational', g) && `${q.t('MaxPermMassNatTraffCountryCode', g)}: ${mit(q.t('MaxPermMassCombinationNational', g), 'kg')}`)],
+  })), ...q.alle('AxleGroupGroup').flatMap((gr) => q.alle('MaxPermLadenMassAxleGrIntGroup', gr).map((g) => {
+    const masse = q.t('MaxPermLadenMassAxleGrInt', g);
+    return masse && `Achsgruppe ${q.t('AxleGroupNumber', gr)} (${q.t('MaxPermLadenMassGrTrafficRegul', g)}): ${mit(masse, 'kg')}`;
+  }))]],
+  ['17.4', 'Vorgesehene zulässige Gesamtmasse der Fahrzeugkombination', (q) => [...q.alle('InServiceMaxMassNatGroup').map((g) =>
+    q.t('MaxPermMassCombinationNational', g) && `${q.t('MaxPermMassNatTraffCountryCode', g)}: ${mit(q.t('MaxPermMassCombinationNational', g), 'kg')}`),
+  ...q.alle('InServiceMaxMassIntGroup').map((g) =>
+    q.t('MaxPermMassCombinationInt', g) && `International (${q.t('MaxPermMassIntTrafficRegul', g)}): ${mit(q.t('MaxPermMassCombinationInt', g), 'kg')}`)]],
   ['18.1', 'Technisch zulässige maximale Anhängemasse: Deichselanhänger', (q) => mit(q.t('TechPermMaxTowMassDrawbarTrail'), 'kg')],
   ['18.3', 'Technisch zulässige maximale Anhängemasse: Zentralachsanhänger', (q) => mit(q.t('TechPermMaxTowMassCentAxTrail'), 'kg')],
   ['18.3.1', 'Technisch zulässige maximale Anhängemasse: Starrdeichselanhänger', (q) => mit(q.t('TechPermMaxTowMassRigidTrail'), 'kg')],
@@ -260,6 +272,8 @@ const FELDER = [
     ['Elektrische Reichweite', 'WLTPElectricRangePureElectric', 'km'], ['Elektrische Reichweite innerorts', 'WLTPElectricRangeCityPureElec', 'km'],
   ].map(([k, tag, einheit]) => q.t(tag) && `${k}: ${mit(q.t(tag), einheit)}`)],
 
+  ['50', 'Typgenehmigt nach den Bauvorschriften für die Beförderung gefährlicher Güter (UN-Regelung Nr. 105): ja/Klasse(n) oder nein', (q) =>
+    [jaNein(q.t('TypeApprTranspDangerGoodsInd')), ...q.alle('TypeApprTranspDangerGoodsClass').map((e) => e.textContent.trim())].filter(Boolean).join(', ')],
   ['52', 'Anmerkungen', (q) => q.alle('Remarks').map((e) => e.textContent.trim())],
   ['54', 'Fahrzeug, das mit fortschrittlichen Fahrzeugsystemen ausgestattet ist', (q) => q.alle('AdvancedSafetySystemCode').map((e) => e.textContent.trim()).join('/')],
   ['55', 'Nach der UN-Regelung Nr. 155 zertifiziertes Fahrzeug', (q) => jaNein(q.t('VehicleCertified155Indicator'))],
@@ -284,7 +298,7 @@ const ABSCHNITTE = ['Fahrzeug und Hersteller', 'Genehmigung und Unterschrift', '
   'Sonstiges', 'IVI-Datensatz', 'Weitere Felder ohne CoC-Nummer'];
 const GRENZEN = [[1, 'Fahrzeug und Hersteller'], [4, 'Allgemeine Baumerkmale'], [13, 'Hauptabmessungen'], [20, 'Massen'],
   [29, 'Antriebsmaschine'], [30, 'Höchstgeschwindigkeit'], [36, 'Achsen und Radaufhängung'], [38, 'Bremsen'], [44, 'Aufbau'],
-  [46, 'Anhängevorrichtung'], [52, 'Umweltverträglichkeit'], [Infinity, 'Sonstiges']];
+  [46, 'Anhängevorrichtung'], [50, 'Umweltverträglichkeit'], [Infinity, 'Sonstiges']];
 const abschnittVon = (nr) => GRENZEN.find(([bis]) => Number(nr.split('.')[0]) < bis)[1];
 
 // Liefert [{ titel, zeilen: [{ nr, name, werte: [], tags: '' }] }] in Papier-Reihenfolge.

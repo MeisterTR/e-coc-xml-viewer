@@ -1,6 +1,6 @@
 // Prüft die Sortierung der CoC-Feldnummern. Start: node test/coc.test.mjs
 import assert from 'node:assert/strict';
-import { vergleicheNr, dekodiere, kopierText, zahl } from '../src/coc.js';
+import { cocAnsicht, vergleicheNr, dekodiere, kopierText, zahl } from '../src/coc.js';
 
 // Kopieren: Zahl ohne Einheit und ohne Beschriftung, alles andere unverändert
 for (const [angezeigt, kopiert] of [
@@ -11,7 +11,7 @@ for (const [angezeigt, kopiert] of [
   ['ABCDEFGH123456789', 'ABCDEFGH123456789'], ['e1*2018/858*00039*10', 'e1*2018/858*00039*10'],
   ['Achse 1: 385/55 R 22,5 156/--- G ; 22.5x11.75', 'Achse 1: 385/55 R 22,5 156/--- G ; 22.5x11.75'],
   ['6; in Reihe (LI)', '6; in Reihe (LI)'], ['Nein', 'Nein'], ['2', '2'],
-  ['Achsgruppe 1 (Achse 1+2): 19500 kg', '19500'], ['Achse 2 (DE): 11500 kg', '11500'], ['DE: 40000 kg', '40000'], ['DE (e1)', 'DE (e1)'],
+  ['Achsgruppe 1 (Achse 1+2): 19500 kg', '19500'], ['Achse 2 (DE): 11500 kg', '11500'], ['DE: 40000 kg', '40000'], ['International (96/53/EG): 40000 kg', '40000'], ['Achsgruppe 2 (96/53/EG): 19000 kg', '19000'], ['DE (e1)', 'DE (e1)'],
   // Pkw/WLTP
   ['Stromverbrauch kombiniert: 157 Wh/km', '157'], ['Elektrische Reichweite: 566 km', '566'], ['f0: 125.6 N', '125.6'],
   ['f1: 0.586 N/(km/h)', '0.586'], ['f2: 0.02869 N/(km/h)²', '0.02869'], ['2L, 2R, 1RE', '2L, 2R, 1RE'], ['IP-MEB31AZ_A0_2933-TMB', 'IP-MEB31AZ_A0_2933-TMB'],
@@ -24,4 +24,31 @@ assert.equal(dekodiere('FuelCode', '20'), 'Diesel (20)');
 assert.equal(dekodiere('FuelCode', '99'), '99');
 assert.equal(zahl('460.00'), '460');
 assert.equal(zahl('e1*2018/858*00039*10'), 'e1*2018/858*00039*10');
+
+// Massen 17.x national + international. Node hat keinen DOMParser → Mini-Element mit dem, was cocAnsicht braucht: e(Tag, Text | Kinder)
+const e = (localName, inhalt) => {
+  const children = Array.isArray(inhalt) ? inhalt : [];
+  const tief = children.flatMap((k) => [k, ...k.getElementsByTagName('*')]);
+  return { localName, children, textContent: children.length ? '' : inhalt, contains: () => false, getElementsByTagName: () => tief,
+    getElementsByTagNameNS: (_, tag) => tief.filter((k) => tag === '*' || k.localName === tag) };
+};
+const wurzel = e('InitialVehicleInformation', [
+  e('MassIncompleteVehRunningOrder', '8900'), e('ActualMassIncomplVehicle', '8909'), e('MinMassVehCompleted', '7200'),
+  e('AxleGroup', [e('AxleNumber', '1'), e('DistribMassIncompleteVehAxle', '5500'),
+    e('MaxPermLadenMassAxleNatGroup', [e('MaxPermLadenMassAxleCountrCode', 'DE'), e('MaxPermLadenMassAxleNational', '8000')]),
+    e('MaxPermLadenMassAxleIntGroup', [e('MaxPermLadenMassTrafficRegul', '96/53/EG'), e('MaxPermLadenMassAxleInt', '7900')])]),
+  e('AxleGroupGroup', [e('AxleGroupNumber', '2'),
+    e('MaxPermLadenMassAxleGrIntGroup', [e('MaxPermLadenMassGrTrafficRegul', '96/53/EG'), e('MaxPermLadenMassAxleGrInt', '19000')])]),
+  e('InServiceMaxMassNatGroup', [e('MaxPermMassNatTraffCountryCode', 'DE'), e('MaxPermLadenMassNational', '26000')]),
+  e('InServiceMaxMassIntGroup', [e('MaxPermMassIntTrafficRegul', '96/53/EG'), e('MaxPermLadenMassInternational', '25900'), e('MaxPermMassCombinationInt', '40000')]),
+  e('TypeApprTranspDangerGoodsInd', 'Y'), e('TypeApprTranspDangerGoodsClass', 'FL'), e('TypeApprTranspDangerGoodsClass', 'AT'),
+]);
+const ansicht = cocAnsicht({ documentElement: wurzel, getElementsByTagNameNS: wurzel.getElementsByTagNameNS });
+assert.deepEqual(ansicht.map((a) => a.titel), ['Massen', 'Sonstiges']); // nichts mehr unter „Weitere Felder ohne CoC-Nummer“
+assert.deepEqual(ansicht[0].zeilen.map((z) => [z.nr, ...z.werte]), [
+  ['14', '8900 kg'], ['14.1', 'Achse 1: 5500 kg'], ['', '8909 kg'], ['15', '7200 kg'],
+  ['17', 'DE'], ['17.1', 'DE: 26000 kg', 'International (96/53/EG): 25900 kg'], ['17.2', 'Achse 1 (DE): 8000 kg', 'Achse 1 (96/53/EG): 7900 kg'],
+  ['17.3', 'Achsgruppe 2 (96/53/EG): 19000 kg'], ['17.4', 'International (96/53/EG): 40000 kg'],
+]);
+assert.deepEqual(ansicht[1].zeilen.map((z) => [z.nr, ...z.werte]), [['50', 'Ja, FL, AT']]);
 console.log('coc.test: ok');
