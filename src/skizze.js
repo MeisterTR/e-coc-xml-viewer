@@ -55,20 +55,23 @@ export function geometrie({ pkw, transporter, laenge, radstand, ueberhangHinten,
     if (anzahl > 2) schematisch.push('Achsabstände');
   }
   const radstandSumme = abstaende.reduce((s, a) => s + a, 0);
-  if (!laenge) return null;
-  let vorne, hinten;
-  if (ueberhangHinten) {
-    hinten = ueberhangHinten;
+  let vorne, hinten = ueberhangHinten;
+  if (laenge && hinten) {
     vorne = laenge - radstandSumme - hinten;
-  } else {
+  } else if (laenge) {
     vorne = (laenge - radstandSumme) * (pkw || transporter ? 0.45 : 0.3);
     hinten = laenge - radstandSumme - vorne;
-    schematisch.push('Überhänge');
+    schematisch.push('Überhang vorne', 'Überhang hinten');
+  } else {
+    // Weder Länge noch Höchstlänge im CoC (z. B. Fahrgestelle): Front und ggf. Heck nur zum Zeichnen annehmen
+    vorne = pkw ? 850 : transporter ? 950 : 1400;
+    schematisch.push('Länge', 'Überhang vorne');
+    if (!hinten) { hinten = pkw || transporter ? 1000 : 2000; schematisch.push('Überhang hinten'); }
   }
   if (vorne <= 0 || hinten < 0) return null; // widersprüchliche Daten → lieber keine Skizze
   const positionen = [vorne];
   for (const a of abstaende) positionen.push(positionen.at(-1) + a);
-  return { laenge, vorne, hinten, abstaende, positionen, schematisch };
+  return { laenge: laenge || positionen.at(-1) + hinten, vorne, hinten, abstaende, positionen, schematisch };
 }
 
 const sicher = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -145,7 +148,8 @@ export function skizzeSvg(d) {
     teile.push(`<circle class="sk-rad${lageOffen ? ' sk-offen' : ''}" cx="${x(pos)}" cy="${y(r)}" r="${r * s}"/><circle class="sk-felge" cx="${x(pos)}" cy="${y(r)}" r="${r * s * 0.45}"/>`);
     let zy = G + 22;
     const zeile = (t, klasse) => { text(x(pos), zy, t, klasse); zy += 17; };
-    zeile(`<tspan class="sk-nr">A${sicher(a.nr)}</tspan>${a.merkmale.length ? ` · ${sicher(a.merkmale.join(', '))}` : ''}`, 'sk-klein');
+    zeile(`<tspan class="sk-nr">A${sicher(a.nr)}</tspan>`, 'sk-klein');
+    if (a.merkmale.length) zeile(sicher(a.merkmale.join(', ')), 'sk-klein'); // eigene Zeile, sonst stoßen Tandemachsen zusammen
     if (a.zul) zeile(`zul. ${a.zul} kg`, 'sk-wert');
     if (a.national && a.national !== a.zul) zeile(`national ${a.national} kg`, 'sk-klein');
     if (a.leer) zeile(`leer ${a.leer} kg`, 'sk-klein');
@@ -156,9 +160,9 @@ export function skizzeSvg(d) {
   const yKette = G + 108, yGesamt = G + 156, yA = G + 204;
   const nr = (n) => `<tspan class="sk-nr">${n}</tspan> `;
   const hilfslinie = (v, von, bis, max) => teile.push(`<line class="sk-hilfslinie${max ? ' sk-max' : ''}" x1="${x(v)}" y1="${von}" x2="${x(v)}" y2="${bis + 6}"/>`);
-  hilfslinie(0, y(300), d.massA ? yA : yGesamt);
+  if (d.massA || !ohneMass('Länge')) hilfslinie(0, y(300), d.massA ? yA : yGesamt);
   g.positionen.forEach((v, i) => { if (!ohneMass('Achsabstände') || i === 0 || i === g.positionen.length - 1) hilfslinie(v, G, yKette); });
-  hilfslinie(L, y(300), yGesamt, d.laengeMax || d.ueberhangMax);
+  if (!ohneMass('Länge') || !ohneMass('Überhang hinten')) hilfslinie(L, y(300), ohneMass('Länge') ? yKette : yGesamt, d.laengeMax || d.ueberhangMax);
   if (d.massA) teile.push(`<line class="sk-hilfslinie${d.massAMax ? ' sk-max' : ''}" x1="${xK}" y1="${y(hk) + 5}" x2="${xK}" y2="${yA + 6}"/>`);
   // max: gestrichelte Maßlinie + „max.“ vor dem Wert
   const mass = (von, bis, yy, wert, beschriftung, max = false) => {
@@ -170,12 +174,12 @@ export function skizzeSvg(d) {
     text(mitte, yy + 18, beschriftung, 'sk-klein');
   };
   // Nur Maße aus dem CoC (Überhang vorne exakt daraus berechnet) – nichts Geschätztes
-  if (!ohneMass('Überhänge')) mass(0, g.vorne, yKette, mm(g.vorne), 'Überhang vorne');
+  if (!ohneMass('Überhang vorne')) mass(0, g.vorne, yKette, mm(g.vorne), 'Überhang vorne');
   if (ohneMass('Achsabstände')) mass(g.positionen[0], g.positionen.at(-1), yKette, mm(d.radstand), `${nr('4')}Radstand Achse 1–${g.positionen.length}`);
   else g.abstaende.forEach((a, i) => mass(g.positionen[i], g.positionen[i + 1], yKette, mm(a),
     g.abstaende.length === 1 ? `${nr('4')}Radstand` : `${nr('4.1')}Achse ${i + 1}–${i + 2}`));
-  if (!ohneMass('Überhänge')) mass(g.positionen.at(-1), L, yKette, mm(g.hinten), `${nr(d.ueberhangMax ? '12.1' : '12')}Überhang hinten`, d.ueberhangMax);
-  mass(0, L, yGesamt, mm(L), `${nr(d.laengeMax ? '5.1' : '5')}Länge`, d.laengeMax);
+  if (!ohneMass('Überhang hinten')) mass(g.positionen.at(-1), L, yKette, mm(g.hinten), `${nr(d.ueberhangMax ? '12.1' : '12')}Überhang hinten`, d.ueberhangMax);
+  if (!ohneMass('Länge')) mass(0, L, yGesamt, mm(L), `${nr(d.laengeMax ? '5.1' : '5')}Länge`, d.laengeMax);
   if (d.massA) mass(0, d.massA, yA, mm(d.massA), `${nr('9')}Maß A · Front bis Mitte Kupplung`, d.massAMax);
 
   // ---- Höhe ----
@@ -184,6 +188,6 @@ export function skizzeSvg(d) {
     text(RAND - 28, y(d.hoehe / 2), `${d.hoeheMax ? 'max. ' : ''}${mm(d.hoehe)}`, `sk-wert sk-hochkant${d.hoeheMax ? ' sk-max-text' : ''}`);
   }
 
-  const hoeheSvg = (d.massA ? yA : yGesamt) + 30;
+  const hoeheSvg = (d.massA ? yA : ohneMass('Länge') ? yKette : yGesamt) + 30;
   return `<svg viewBox="0 0 ${W} ${hoeheSvg.toFixed(0)}" role="img" aria-label="Seitenansicht mit Maßen und Achslasten">${teile.join('')}</svg>`;
 }

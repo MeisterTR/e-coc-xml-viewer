@@ -2,6 +2,11 @@
 
 Versionsstand steht in `src/version.js` (Fußzeile). Neueste oben.
 
+## 1.4.3 – 15.12.2026
+
+- Skizze erscheint jetzt auch, wenn im CoC **weder Länge (5) noch Höchstlänge (5.1)** steht (z. B. Fahrgestelle): bemaßt werden Achsabstände bzw. Radstand und Überhang hinten; Länge und Überhang vorne bleiben ohne Maß, der Hinweis über der Skizze nennt sie.
+- Achsmerkmale (gelenkt, Antrieb, Zwilling, Lift) stehen in einer eigenen Zeile und stoßen bei Tandemachsen nicht mehr zusammen.
+
 ## 1.4.2 – 30.11.2026
 
 - Skizze bemaßt **nur noch Werte aus dem CoC** (plus Überhang vorne, exakt aus Länge − Radstand − Überhang hinten), keine „≈“-Schätzungen mehr:

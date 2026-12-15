@@ -36,7 +36,7 @@ assert.match(svg, /1396 mm/); // Überhang vorne exakt aus Länge − Radstand �
 // Pkw ohne Überhang hinten → Lage der Achsen nur schematisch, Überhänge ohne Maß
 g = geometrie({ pkw: true, laenge: 4500, radstand: 2700, ueberhangHinten: null, achsen: [] });
 assert.equal(Math.round(g.vorne), 810);
-assert.deepEqual(g.schematisch, ['Überhänge']);
+assert.deepEqual(g.schematisch, ['Überhang vorne', 'Überhang hinten']);
 svg = skizzeSvg({ pkw: true, laenge: 4500, radstand: 2700, ueberhangHinten: null, achsen: [] });
 assert.match(svg, /2700 mm/);
 assert.match(svg, /4500 mm/);
@@ -53,8 +53,21 @@ const radius = (svg) => Number(svg.match(/class="sk-rad"[^>]*r="([\d.]+)"/)[1]);
 const lkw = { laenge: 7000, radstand: 4000, ueberhangHinten: 1800, achsen: [], unvollstaendig: true };
 assert.ok(radius(skizzeSvg({ ...lkw, leichtLkw: true })) < radius(skizzeSvg(lkw)));
 
-// Ohne Länge oder bei widersprüchlichen Maßen keine Skizze
-assert.equal(geometrie({ laenge: null, radstand: 4000, achsen: [] }), null);
+// Fahrgestell ohne Länge und Höchstlänge, aber mit 4.1 und höchstzulässigem Überhang hinten → Skizze ohne Länge und Überhang vorne
+const ohneLaenge = { laenge: null, radstand: 6300, ueberhangHinten: 3395, ueberhangMax: true, unvollstaendig: true, achsen: [achse(4950), achse(1350), achse(null)] };
+g = geometrie(ohneLaenge);
+assert.deepEqual(g.abstaende, [4950, 1350]);
+assert.deepEqual(g.schematisch, ['Länge', 'Überhang vorne']);
+assert.equal(g.laenge, g.positionen.at(-1) + 3395);
+svg = skizzeSvg(ohneLaenge);
+assert.deepEqual([...svg.matchAll(/class="sk-wert[^>]*>([^<]+)</g)].map((m) => m[1]), ['4950 mm', '1350 mm', 'max. 3395 mm']);
+assert.doesNotMatch(svg, /Länge|Überhang vorne|NaN|undefined/);
+// Nur der Radstand → nur der Radstand bemaßt
+svg = skizzeSvg({ laenge: null, radstand: 4000, achsen: [] });
+assert.deepEqual([...svg.matchAll(/class="sk-wert[^>]*>([^<]+)</g)].map((m) => m[1]), ['4000 mm']);
+
+// Ohne Radstand und Achsabstände oder bei widersprüchlichen Maßen keine Skizze
+assert.equal(geometrie({ laenge: 9000, radstand: null, achsen: [] }), null);
 assert.equal(geometrie({ laenge: 5000, radstand: 4000, ueberhangHinten: 2000, achsen: [] }), null);
 assert.equal(skizzeSvg({ laenge: null, radstand: null, achsen: [] }), '');
 assert.match(skizzeSvg({ laenge: 10804, radstand: 5200, ueberhangHinten: 4239, achsen: [achse(null), achse(null)] }), /^<svg/);

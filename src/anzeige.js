@@ -167,7 +167,7 @@ function skizze(doc, abschnitte) {
     const zeilen = felder.flatMap(([nr, kurz]) => alle.filter((z) => z.nr === nr).map((z) => cocZeile(z, kurz)));
     if (titel === 'Maße') {
       const g = geometrie(daten);
-      if (g && !g.schematisch.includes('Überhänge')) zeilen.push(cocZeile({ nr: '', name: 'Überhang vorne', werte: [`${Math.round(g.vorne)} mm`] }, 'Überhang vorne (berechnet)'));
+      if (g && !g.schematisch.includes('Überhang vorne')) zeilen.push(cocZeile({ nr: '', name: 'Überhang vorne', werte: [`${Math.round(g.vorne)} mm`] }, 'Überhang vorne (berechnet)'));
     }
     if (!zeilen.length) continue;
     werte.append(element('h3', '', titel), ...zeilen);
