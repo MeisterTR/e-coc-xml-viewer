@@ -2,6 +2,11 @@
 
 Versionsstand steht in `src/version.js` (Fußzeile). Neueste oben.
 
+## 1.5.0 – 16.12.2026
+
+- **Letztes Fahrzeug bleibt da:** Die zuletzt geöffnete Datei wird im Browser gemerkt und beim nächsten Start wieder geladen (Online-Seite, App und Offline-Datei jeweils für sich). Gemerkt wird immer nur eine, eine neue ersetzt sie; unlesbare Dateien ersetzen sie nicht.
+- Neuer Knopf **„Fahrzeug entfernen“** löscht sie aus Anzeige und Browser-Speicher. Es wird weiterhin nichts gesendet.
+
 ## 1.4.4 – 15.12.2026
 
 - **Internationale Massen** (z. B. nach 96/53/EG) stehen jetzt bei 17.1–17.4, jeweils nach den nationalen Werten, auch in der Werteliste unter der Skizze.

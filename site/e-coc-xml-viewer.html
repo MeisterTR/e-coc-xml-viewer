@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-e-CoC XML Viewer 1.4.4 – Offline-Datei, erzeugt von bauen.mjs
+e-CoC XML Viewer 1.5.0 – Offline-Datei, erzeugt von bauen.mjs
 
 MIT License
 
@@ -27,7 +27,7 @@ SOFTWARE.
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jnnwoRcYbu/+OuZ5JSdqq/iHLNBHzo4bGeksB81cUmM='; style-src 'sha256-2EcSufGAOWxoCOecVcAHrGKeTWvNy1Ko9ElXBuG8Muo='; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zaiAhNsdxFee1UjbGi1v7XBJ75WqBovqTy7QyciV5lE='; style-src 'sha256-2EcSufGAOWxoCOecVcAHrGKeTWvNy1Ko9ElXBuG8Muo='; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>e-CoC XML Viewer</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c1529'/%3E%3Cpath d='M20.02 26.25A7.5 7.5 0 1 0 20.02 37.75M27.2 34.7a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0M56.32 26.25A7.5 7.5 0 1 0 56.32 37.75' fill='none' stroke='%234fc3f7' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M17.2 14A3.2 3.2 0 1 0 15.6 16.77M10.8 14L17.2 14M21 14L25 14M5.6 50L58.4 50M5.6 46.5L5.6 53.5M58.4 46.5L58.4 53.5' fill='none' stroke='%235fe0a8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -346,6 +346,7 @@ mark { background: rgba(var(--rgb-bernstein), 0.3); color: inherit; border-radiu
         <div class="aktionen">
           <button id="xml-laden" class="knopf" type="button">XML herunterladen</button>
           <button id="zip-laden" class="knopf" type="button" hidden>ZIP herunterladen</button>
+          <button id="entfernen" class="knopf" type="button" title="Entfernt das Fahrzeug aus der Anzeige und aus dem Speicher dieses Browsers. Dateien im Download-Ordner bleiben.">Fahrzeug entfernen</button>
         </div>
       </div>
 
@@ -389,7 +390,7 @@ mark { background: rgba(var(--rgb-bernstein), 0.3); color: inherit; border-radiu
     <p id="vorlagen-status" class="hinweis" role="status" aria-live="polite"></p>
   </dialog>
 <script>
-/*! e-CoC XML Viewer 1.4.4 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
+/*! e-CoC XML Viewer 1.5.0 – erzeugt von bauen.mjs aus src/, nicht von Hand ändern.
 
 MIT License
 
@@ -987,10 +988,35 @@ return { skizzeDaten, geometrie, skizzeSvg };
 M['version.js'] = (() => {
 // Versionsstand – nur hier ändern. Steht in der Fußzeile und im Kopf von site/viewer.js.
 // Bei jeder Änderung: VERSION hochzählen (1.0.1 Fehler behoben, 1.1.0 neue Funktion), STAND setzen, CHANGELOG.md ergänzen, neu bauen.
-const VERSION = '1.4.4';
-const STAND = '15.12.2026';
+const VERSION = '1.5.0';
+const STAND = '16.12.2026';
 
 return { VERSION, STAND };
+})();
+
+M['speicher.js'] = (() => {
+// Kleine Ablage im Browser (IndexedDB), bleibt nach dem Schließen erhalten: Download-Ordner und zuletzt geöffnete Datei.
+// Verweigert der Browser sie (z. B. privates Fenster), läuft alles wie bisher, nur ohne Merken.
+const zugriff = (art, tu) => new Promise((ok) => {
+  const r = indexedDB.open('e-coc-viewer', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('werte');
+  r.onerror = () => ok(null);
+  r.onsuccess = () => {
+    try {
+      const t = r.result.transaction('werte', art);
+      const a = tu(t.objectStore('werte'));
+      t.oncomplete = () => ok(a.result ?? null);
+      t.onabort = () => ok(null);
+    } catch { ok(null); }
+    r.result.close();
+  };
+}).catch(() => null);
+
+const gemerkt = (name) => zugriff('readonly', (s) => s.get(name));
+const merken = (name, wert) => zugriff('readwrite', (s) => s.put(wert, name));
+const vergessen = (name) => zugriff('readwrite', (s) => s.delete(name));
+
+return { gemerkt, merken, vergessen };
 })();
 
 M['anzeige.js'] = (() => {
@@ -999,6 +1025,7 @@ M['anzeige.js'] = (() => {
 const { entpacke } = M['zip.js'];
 const { cocAnsicht, dekodiere, kopierText, zahl } = M['coc.js'];
 const { geometrie, skizzeDaten, skizzeSvg } = M['skizze.js'];
+const { gemerkt, merken, vergessen } = M['speicher.js'];
 const { STAND, VERSION } = M['version.js'];
 
 const $ = (id) => document.getElementById(id);
@@ -1024,13 +1051,18 @@ const nurXml = (liste) => {
   return xml.length ? xml : liste;
 };
 
-async function dateiOeffnen(datei) {
+// wieder: beim Start die zuletzt geöffnete Datei – nicht erneut merken, nicht hinscrollen
+async function dateiOeffnen(datei, wieder = false) {
   try {
     zeigeStatus('laeuft', `${datei.name} wird gelesen …`);
     const istZip = /\.zip$/i.test(datei.name) || datei.type.includes('zip');
     const liste = istZip ? nurXml(await entpacke(await datei.arrayBuffer())) : [{ name: datei.name, text: await datei.text() }];
-    zeige(liste, {}, istZip ? datei : null);
-    zeigeStatus('ok', `${datei.name} geöffnet.`);
+    const gueltig = zeige(liste, {}, istZip ? datei : null);
+    zeigeStatus('ok', wieder ? `Zuletzt geöffnet: ${datei.name}` : `${datei.name} geöffnet.`);
+    if (wieder) return;
+    $('ergebnis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Kopie des Inhalts: bleibt auch, wenn die Datei aus dem Download-Ordner gelöscht wird. Unlesbares ersetzt das letzte CoC nicht.
+    if (gueltig) await merken('letztes', new File([await datei.arrayBuffer()], datei.name, { type: datei.type }));
   } catch (fehler) {
     zeigeStatus('fehler', `Datei konnte nicht gelesen werden: ${fehler.message}`);
   }
@@ -1091,8 +1123,7 @@ function zeige(liste, info = {}, zip = null) {
       reiter.append(k);
     });
   }
-  waehle(0, info);
-  $('ergebnis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return waehle(0, info);
 }
 
 let aktuell = 0;
@@ -1108,7 +1139,7 @@ function waehle(i, info) {
     $('baum').replaceChildren(element('p', 'glas leer', meldung));
     $('roh').textContent = text;
     $('skizze').hidden = true;
-    return;
+    return false;
   }
   const abschnitte = cocAnsicht(doc);
   coc(abschnitte);
@@ -1116,6 +1147,7 @@ function waehle(i, info) {
   baum(doc);
   $('roh').innerHTML = roh(doc.documentElement);
   filtern();
+  return true;
 }
 
 // Eine Zeile „Nr | Bezeichnung | Wert(e)“ – Werte per Klick kopierbar
@@ -1376,6 +1408,16 @@ $('xml-laden').addEventListener('click', () => {
 });
 $('zip-laden').addEventListener('click', () => zipDatei && speichern(zipDatei, finName('zip') || 'IVI_Datensaetze.zip'));
 
+// ---- Zuletzt geöffnete Datei: nach dem Schließen wieder da, bis sie ersetzt oder entfernt wird ----
+$('entfernen').addEventListener('click', async () => {
+  await vergessen('letztes');
+  dateien = [];
+  $('ergebnis').hidden = true;
+  zeigeStatus('ok', 'Fahrzeug entfernt, im Browser ist nichts mehr davon gespeichert.');
+  $('status').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+gemerkt('letztes').then((datei) => { if (datei && !dateien.length) dateiOeffnen(datei, true); });
+
 return { zeigeStatus, nurXml, dateiOeffnen, zeige };
 })();
 
@@ -1597,6 +1639,7 @@ M['start.js'] = (() => {
 // Deshalb: KBA-Abfrage im eigenen Fenster öffnen (FIN wird dort eingegeben) und den Download-Ordner beobachten.
 const { dateiOeffnen, zeigeStatus } = M['anzeige.js'];
 const { namen, neueDatei } = M['ordner.js'];
+const { gemerkt, merken } = M['speicher.js'];
 const { DUNKEL, VORLAGEN, vorlageSvg } = M['vorlagen.js'];
 
 const $ = (id) => document.getElementById(id);
@@ -1608,21 +1651,6 @@ let lauf = 0; // Nummer der laufenden Beobachtung; höher = alte bricht ab
 
 // ---------------- Download-Ordner (gemerkt in IndexedDB, Zugriff muss der Browser je Sitzung bestätigen) ----------------
 const KANN_ORDNER = 'showDirectoryPicker' in window;
-const db = () => new Promise((ok, fehler) => {
-  const r = indexedDB.open('e-coc-viewer', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('werte');
-  r.onsuccess = () => ok(r.result);
-  r.onerror = () => fehler(r.error);
-});
-async function ordnerMerken(handle) {
-  try { (await db()).transaction('werte', 'readwrite').objectStore('werte').put(handle, 'ordner'); } catch { /* dann eben jedes Mal neu wählen */ }
-}
-async function gemerkterOrdner() {
-  try {
-    const d = await db();
-    return await new Promise((ok) => { const r = d.transaction('werte').objectStore('werte').get('ordner'); r.onsuccess = () => ok(r.result ?? null); r.onerror = () => ok(null); });
-  } catch { return null; }
-}
 
 async function ordnerBereit() {
   const k = $('ordner');
@@ -1641,7 +1669,7 @@ $('ordner').addEventListener('click', async () => {
   try {
     if (ordner && (await ordner.requestPermission({ mode: 'read' })) === 'granted') return void ordnerBereit();
     ordner = await window.showDirectoryPicker({ id: 'kba-download', startIn: 'downloads', mode: 'read' });
-    await ordnerMerken(ordner);
+    await merken('ordner', ordner);
   } catch (f) {
     if (f.name !== 'AbortError') zeigeStatus('fehler', `Ordner nicht verfügbar: ${f.message}`);
   }
@@ -1740,7 +1768,7 @@ for (const v of VORLAGEN) {
   $('vorlagen').append(knopf);
 }
 
-gemerkterOrdner().then((h) => { ordner = h; ordnerBereit(); });
+gemerkt('ordner').then((h) => { ordner = h; ordnerBereit(); });
 
 // Als App installierbar und offline startbar – nur online (die Offline-Datei hat kein Manifest, file:// kann keinen Service Worker)
 if (document.querySelector('link[rel="manifest"]') && location.protocol !== 'file:') navigator.serviceWorker?.register('sw.js').catch(() => {});

@@ -8,7 +8,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const src = new URL('src/', import.meta.url);
 const site = new URL('site/', import.meta.url);
-const MODULE = ['zip.js', 'coc.js', 'skizze.js', 'version.js', 'anzeige.js', 'ordner.js', 'vorlagen.js', 'start.js']; // Abhängigkeiten zuerst
+const MODULE = ['zip.js', 'coc.js', 'skizze.js', 'version.js', 'speicher.js', 'anzeige.js', 'ordner.js', 'vorlagen.js', 'start.js']; // Abhängigkeiten zuerst
 const KOPIEREN = ['index.html', 'style.css', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable.png']; // unverändert nach site/
 const OFFLINE = 'e-coc-xml-viewer.html';
 

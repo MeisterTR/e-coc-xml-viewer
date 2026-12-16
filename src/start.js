@@ -2,6 +2,7 @@
 // Deshalb: KBA-Abfrage im eigenen Fenster öffnen (FIN wird dort eingegeben) und den Download-Ordner beobachten.
 import { dateiOeffnen, zeigeStatus } from './anzeige.js';
 import { namen, neueDatei } from './ordner.js';
+import { gemerkt, merken } from './speicher.js';
 import { DUNKEL, VORLAGEN, vorlageSvg } from './vorlagen.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,21 +14,6 @@ let lauf = 0; // Nummer der laufenden Beobachtung; höher = alte bricht ab
 
 // ---------------- Download-Ordner (gemerkt in IndexedDB, Zugriff muss der Browser je Sitzung bestätigen) ----------------
 const KANN_ORDNER = 'showDirectoryPicker' in window;
-const db = () => new Promise((ok, fehler) => {
-  const r = indexedDB.open('e-coc-viewer', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('werte');
-  r.onsuccess = () => ok(r.result);
-  r.onerror = () => fehler(r.error);
-});
-async function ordnerMerken(handle) {
-  try { (await db()).transaction('werte', 'readwrite').objectStore('werte').put(handle, 'ordner'); } catch { /* dann eben jedes Mal neu wählen */ }
-}
-async function gemerkterOrdner() {
-  try {
-    const d = await db();
-    return await new Promise((ok) => { const r = d.transaction('werte').objectStore('werte').get('ordner'); r.onsuccess = () => ok(r.result ?? null); r.onerror = () => ok(null); });
-  } catch { return null; }
-}
 
 async function ordnerBereit() {
   const k = $('ordner');
@@ -46,7 +32,7 @@ $('ordner').addEventListener('click', async () => {
   try {
     if (ordner && (await ordner.requestPermission({ mode: 'read' })) === 'granted') return void ordnerBereit();
     ordner = await window.showDirectoryPicker({ id: 'kba-download', startIn: 'downloads', mode: 'read' });
-    await ordnerMerken(ordner);
+    await merken('ordner', ordner);
   } catch (f) {
     if (f.name !== 'AbortError') zeigeStatus('fehler', `Ordner nicht verfügbar: ${f.message}`);
   }
@@ -145,7 +131,7 @@ for (const v of VORLAGEN) {
   $('vorlagen').append(knopf);
 }
 
-gemerkterOrdner().then((h) => { ordner = h; ordnerBereit(); });
+gemerkt('ordner').then((h) => { ordner = h; ordnerBereit(); });
 
 // Als App installierbar und offline startbar – nur online (die Offline-Datei hat kein Manifest, file:// kann keinen Service Worker)
 if (document.querySelector('link[rel="manifest"]') && location.protocol !== 'file:') navigator.serviceWorker?.register('sw.js').catch(() => {});

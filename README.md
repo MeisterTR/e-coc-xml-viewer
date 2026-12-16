@@ -15,6 +15,7 @@ Fahrzeugskizze, Massen, Achs- und Anhängelasten. Läuft komplett im Browser, oh
 - **Klick kopiert** – ein Klick auf einen Wert kopiert ihn, bei Zahlen ohne Einheit
 - **Struktur- und XML-Ansicht** mit Filter
 - **Speichern** als XML oder ZIP, Dateiname = FIN
+- **Letztes Fahrzeug bleibt da** – nach dem Schließen ist die zuletzt geöffnete Datei beim nächsten Start wieder geladen, bis du sie ersetzt oder „Fahrzeug entfernen“ drückst
 - **Skizzen-Vorlagen** für die Fahrzeugaufnahme – leere Seitenansichten mit Maßketten, ein Tipp kopiert sie als Bild (z. B. für OneNote)
 
 ## So geht's
@@ -56,8 +57,9 @@ Alle Maße werden **ab Fahrzeugfront** eingetragen (bei Anhängern mit Deichsel 
 
 - Der Viewer läuft vollständig im Browser und **sendet nichts**. In der Online-Version ist das per Sicherheitsrichtlinie festgeschrieben (`connect-src 'none'`).
 - FIN und XML bleiben auf deinem Rechner. Die KBA-Abfrage läuft direkt zwischen deinem Browser und dem KBA.
+- Die **zuletzt geöffnete Datei (mit FIN)** bleibt im Speicher dieses Browsers, damit sie beim nächsten Start wieder da ist – immer nur eine. **„Fahrzeug entfernen“** löscht sie dort. An gemeinsam genutzten Rechnern nach der Arbeit bitte entfernen.
 - Auf den Download-Ordner wird nur lesend und nur nach deiner Freigabe zugegriffen.
-- Für den Start ohne Netz legt ein Service Worker die Seitendateien von coc.i-rensen.de im Browser ab – nur diese, keine Fahrzeugdaten.
+- Für den Start ohne Netz legt ein Service Worker die Seitendateien von coc.i-rensen.de im Browser ab – nur diese.
 - Die Seite liegt auf GitHub Pages. Beim Abruf verarbeitet GitHub technisch bedingt Verbindungsdaten wie die IP-Adresse ([Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement)).
 
 ## Hinweis
@@ -72,7 +74,7 @@ Keine Abhängigkeiten, nur Node (≥ 20) zum Bauen und Testen.
 
 | Ordner | Inhalt |
 |---|---|
-| `src/` | Quellen: Seite (`index.html`, `style.css`), Abfrage, Download-Ordner und Vorlagen-Knöpfe (`start.js`, `ordner.js`), Skizzen-Vorlagen (`vorlagen.js`), Anzeige (`anzeige.js`), CoC-Zuordnung (`coc.js`), Skizze (`skizze.js`), ZIP (`zip.js`), Version (`version.js`), App (`manifest.webmanifest`, `sw.js`, Icons) |
+| `src/` | Quellen: Seite (`index.html`, `style.css`), Abfrage, Download-Ordner und Vorlagen-Knöpfe (`start.js`, `ordner.js`), Merken im Browser (`speicher.js`), Skizzen-Vorlagen (`vorlagen.js`), Anzeige (`anzeige.js`), CoC-Zuordnung (`coc.js`), Skizze (`skizze.js`), ZIP (`zip.js`), Version (`version.js`), App (`manifest.webmanifest`, `sw.js`, Icons) |
 | `site/` | gebaute Seite (`index.html`, `viewer.js`, `style.css`, App-Dateien) und Offline-Datei `e-coc-xml-viewer.html` – wird von `bauen.mjs` erzeugt, nicht von Hand ändern |
 | `beispiele/` | fiktive Beispiel-XMLs |
 | `test/` | Tests |

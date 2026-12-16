@@ -3,6 +3,7 @@
 import { entpacke } from './zip.js';
 import { cocAnsicht, dekodiere, kopierText, zahl } from './coc.js';
 import { geometrie, skizzeDaten, skizzeSvg } from './skizze.js';
+import { gemerkt, merken, vergessen } from './speicher.js';
 import { STAND, VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,13 +29,18 @@ export const nurXml = (liste) => {
   return xml.length ? xml : liste;
 };
 
-export async function dateiOeffnen(datei) {
+// wieder: beim Start die zuletzt geöffnete Datei – nicht erneut merken, nicht hinscrollen
+export async function dateiOeffnen(datei, wieder = false) {
   try {
     zeigeStatus('laeuft', `${datei.name} wird gelesen …`);
     const istZip = /\.zip$/i.test(datei.name) || datei.type.includes('zip');
     const liste = istZip ? nurXml(await entpacke(await datei.arrayBuffer())) : [{ name: datei.name, text: await datei.text() }];
-    zeige(liste, {}, istZip ? datei : null);
-    zeigeStatus('ok', `${datei.name} geöffnet.`);
+    const gueltig = zeige(liste, {}, istZip ? datei : null);
+    zeigeStatus('ok', wieder ? `Zuletzt geöffnet: ${datei.name}` : `${datei.name} geöffnet.`);
+    if (wieder) return;
+    $('ergebnis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Kopie des Inhalts: bleibt auch, wenn die Datei aus dem Download-Ordner gelöscht wird. Unlesbares ersetzt das letzte CoC nicht.
+    if (gueltig) await merken('letztes', new File([await datei.arrayBuffer()], datei.name, { type: datei.type }));
   } catch (fehler) {
     zeigeStatus('fehler', `Datei konnte nicht gelesen werden: ${fehler.message}`);
   }
@@ -95,8 +101,7 @@ export function zeige(liste, info = {}, zip = null) {
       reiter.append(k);
     });
   }
-  waehle(0, info);
-  $('ergebnis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return waehle(0, info);
 }
 
 let aktuell = 0;
@@ -112,7 +117,7 @@ function waehle(i, info) {
     $('baum').replaceChildren(element('p', 'glas leer', meldung));
     $('roh').textContent = text;
     $('skizze').hidden = true;
-    return;
+    return false;
   }
   const abschnitte = cocAnsicht(doc);
   coc(abschnitte);
@@ -120,6 +125,7 @@ function waehle(i, info) {
   baum(doc);
   $('roh').innerHTML = roh(doc.documentElement);
   filtern();
+  return true;
 }
 
 // Eine Zeile „Nr | Bezeichnung | Wert(e)“ – Werte per Klick kopierbar
@@ -379,3 +385,13 @@ $('xml-laden').addEventListener('click', () => {
   speichern(new Blob([d.text], { type: 'application/xml' }), name);
 });
 $('zip-laden').addEventListener('click', () => zipDatei && speichern(zipDatei, finName('zip') || 'IVI_Datensaetze.zip'));
+
+// ---- Zuletzt geöffnete Datei: nach dem Schließen wieder da, bis sie ersetzt oder entfernt wird ----
+$('entfernen').addEventListener('click', async () => {
+  await vergessen('letztes');
+  dateien = [];
+  $('ergebnis').hidden = true;
+  zeigeStatus('ok', 'Fahrzeug entfernt, im Browser ist nichts mehr davon gespeichert.');
+  $('status').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+gemerkt('letztes').then((datei) => { if (datei && !dateien.length) dateiOeffnen(datei, true); });
